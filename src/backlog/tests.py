@@ -106,6 +106,22 @@ class BacklogApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(list(self.filme.listas.values_list("id", flat=True)), [self.lista.id])
 
+    def test_rejeita_id_invalido_sem_alterar_vinculos(self):
+        response = self.client.post(
+            f"/api/filmes/{self.filme.id}/listas/",
+            {"lista_ids": [self.lista.id, "inválido"]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(self.filme.listas.exists())
+
+    def test_rejeita_filme_sem_id_inteiro(self):
+        response = self.client.post(
+            f"/api/listas/{self.lista.id}/filmes/", {"filme": "inválido"}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(self.lista.filmes.exists())
+
     def test_remove_vinculo_preserva_filme_outras_listas_e_backlog(self):
         self.lista.filmes.add(self.filme)
         self.outra_lista.filmes.add(self.filme)

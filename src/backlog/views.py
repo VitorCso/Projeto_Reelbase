@@ -1,4 +1,5 @@
 import csv
+from collections.abc import Mapping
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -11,7 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import Filme, ItemBacklog, Lista
 from .reports import get_report_data
-from .serializers import ItemBacklogSerializer
+from .serializers import ItemBacklogSerializer, VincularFilmeSerializer, VincularListasSerializer
 
 
 class BacklogListCreateView(generics.ListCreateAPIView):
@@ -70,11 +71,12 @@ class FilmeListasView(APIView):
 
     def post(self, request, filme_id):
         filme = get_object_or_404(Filme, pk=filme_id)
-        lista_ids = request.data.get("lista_ids", request.data.get("listas"))
-        if not isinstance(lista_ids, list) or not lista_ids:
-            return Response({"detail": "Informe uma lista não vazia em lista_ids."}, status=status.HTTP_400_BAD_REQUEST)
-
-        ids_unicos = list(dict.fromkeys(lista_ids))
+        dados = request.data
+        if isinstance(dados, Mapping) and "lista_ids" not in dados and "listas" in dados:
+            dados = {"lista_ids": dados["listas"]}
+        entrada = VincularListasSerializer(data=dados)
+        entrada.is_valid(raise_exception=True)
+        ids_unicos = set(entrada.validated_data["lista_ids"])
         listas = list(Lista.objects.filter(usuario=request.user, pk__in=ids_unicos))
         if len(listas) != len(ids_unicos):
             return Response({"detail": "Todas as listas devem existir e pertencer ao usuário."}, status=status.HTTP_400_BAD_REQUEST)
@@ -89,8 +91,9 @@ class ListaFilmesView(APIView):
 
     def post(self, request, lista_id):
         lista = get_object_or_404(Lista, pk=lista_id, usuario=request.user)
-        filme_id = request.data.get("filme")
-        filme = get_object_or_404(Filme, pk=filme_id)
+        entrada = VincularFilmeSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        filme = get_object_or_404(Filme, pk=entrada.validated_data["filme"])
         with transaction.atomic():
             lista.filmes.add(filme)
         return Response({"lista": lista.id, "filme": filme.id}, status=status.HTTP_200_OK)

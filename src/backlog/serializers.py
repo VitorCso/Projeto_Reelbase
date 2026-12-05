@@ -25,3 +25,14 @@ class ItemBacklogSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return ItemBacklog.objects.create(usuario=self.context["request"].user, **validated_data)
+
+
+class VincularListasSerializer(serializers.Serializer):
+    lista_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=2**63 - 1),
+        allow_empty=False,
+    )
+
+
+class VincularFilmeSerializer(serializers.Serializer):
+    filme = serializers.IntegerField(min_value=1, max_value=2**63 - 1)

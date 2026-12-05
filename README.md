@@ -225,8 +225,8 @@ python -m venv .venv
 # Linux/macOS:
 source .venv/bin/activate
 
-# 3. Instalar as dependências
-pip install -r requirements.txt
+# 3. Instalar as dependências para SQLite
+python -m pip install -r requirements.txt
 
 # 4. Configurar as variáveis de ambiente
 cp .env.example .env
@@ -245,14 +245,20 @@ python manage.py runserver
 
 **Acesso local:** http://127.0.0.1:8000
 
+Para usar MySQL, instale as dependências com `python -m pip install -r requirements-mysql.txt`
+e preencha `DB_ENGINE=mysql` e as opções de conexão no `.env`. O driver
+`mysqlclient` pode exigir as bibliotecas de desenvolvimento do MySQL no sistema.
+
 ### API de backlog
 
 As rotas usam autenticação de sessão do Django. Faça login no admin ou em outra interface que crie a sessão antes de chamar a API. Cada usuário só enxerga os próprios itens.
+Nos exemplos de terminal, `cookies.txt` contém os cookies da sessão autenticada e `CSRF_TOKEN` recebe o valor do cookie `csrftoken` após o login.
 
 ```bash
 # criar um item (o filme precisa existir)
 curl -b cookies.txt -c cookies.txt -X POST http://127.0.0.1:8000/api/backlog/ \
   -H "Content-Type: application/json" \
+  -H "X-CSRFToken: $CSRF_TOKEN" \
   -d '{"filme": 1, "status": "Quero assistir"}'
 
 # consultar o próprio backlog
@@ -260,10 +266,12 @@ curl -b cookies.txt http://127.0.0.1:8000/api/backlog/
 
 # alterar o status; valores aceitos: Quero assistir, Assistido, Abandonado
 curl -b cookies.txt -X PATCH http://127.0.0.1:8000/api/backlog/1/ \
+  -H "X-CSRFToken: $CSRF_TOKEN" \
   -H "Content-Type: application/json" -d '{"status": "Assistido"}'
 
 # limpar o status sem apagar nota ou comentário
 curl -b cookies.txt -X PATCH http://127.0.0.1:8000/api/backlog/1/ \
+  -H "X-CSRFToken: $CSRF_TOKEN" \
   -H "Content-Type: application/json" -d '{"status": null}'
 ```
 
@@ -283,9 +291,11 @@ Para organizar um filme em várias listas, envie todos os IDs em uma única oper
 ```bash
 curl -b cookies.txt -X POST http://127.0.0.1:8000/api/filmes/1/listas/ \
   -H "Content-Type: application/json" \
+  -H "X-CSRFToken: $CSRF_TOKEN" \
   -d '{"lista_ids": [2, 3]}'
 
 curl -b cookies.txt -X DELETE \
+  -H "X-CSRFToken: $CSRF_TOKEN" \
   http://127.0.0.1:8000/api/listas/2/filmes/1/
 ```
 
