@@ -1,13 +1,13 @@
 # Reelbase
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue) ![Licença](https://img.shields.io/badge/licen%C3%A7a-acad%C3%AAmica-lightgrey)
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue) ![Licença](https://img.shields.io/badge/licen%C3%A7a-acad%C3%AAmica-lightgrey)
 
 **Instituição:** Centro Universitário de Brasília (UniCEUB)  
 **Curso:** Superior de Tecnologia em Análise e Desenvolvimento de Sistemas  
 **Disciplina:** Desenvolvimento Web  
 **Turma / Semestre:** Turma A — 2026.2  
 **Professor(a):** Felippe Pires Ferreira  
-**Status do projeto:** Em desenvolvimento — Fase 1 (documentação e arquitetura)
+**Status do projeto:** Em desenvolvimento — Fase 2 (implementação)
 
 ---
 
@@ -64,17 +64,18 @@ Os dados dos filmes exibidos na aplicação são obtidos da API do [TMDB](https:
 
 | Funcionalidade | Descrição | Status |
 | -------------- | --------- | ------ |
-| Autenticação | Cadastro, login e logout de usuários | Planejada |
+| Autenticação | Cadastro, login e logout de usuários | Parcial: login pela sessão do Django (admin) |
 | Busca de filmes | Pesquisa de filmes utilizando dados da API do TMDB | Planejada |
 | Visualização de filmes | Exibição de informações como título, sinopse, gênero, lançamento e avaliação | Planejada |
-| Backlog de filmes | Adição de filmes à lista pessoal do usuário | Planejada |
-| Gerenciamento do backlog | Consulta, alteração e remoção de filmes da lista pessoal | Planejada |
-| Status dos filmes | Classificação dos filmes como Quero assistir, Assistido ou Abandonado | Planejada |
-| Avaliação de filmes | Registro de nota e comentário pessoal para filmes assistidos | Planejada |
+| Backlog de filmes | Adição de filmes à lista pessoal do usuário | Implementada (API) |
+| Gerenciamento do backlog | Consulta, alteração e remoção de filmes da lista pessoal | Parcial: consulta e alteração; remoção pendente |
+| Listas pessoais | Organização dos filmes em listas do próprio usuário | Implementada (API) |
+| Status dos filmes | Classificação dos filmes como Quero assistir, Assistido ou Abandonado | Implementada (API) |
+| Avaliação de filmes | Registro de nota e comentário pessoal para filmes assistidos | Implementada (API) |
 | Filtros | Busca e filtragem dos filmes por status, gênero, ano ou avaliação | Planejada |
-| Relatórios | Exibição de informações consolidadas sobre o backlog do usuário | Planejada |
-| Exportação de relatório | Exportação ou impressão das informações do relatório | Planejada |
-| API REST | Disponibilização dos dados do sistema em formato JSON para consumo externo | Planejada |
+| Relatórios | Exibição de informações consolidadas sobre o backlog do usuário | Parcial: dados consolidados no CSV |
+| Exportação de relatório | Exportação ou impressão das informações do relatório | Implementada (CSV) |
+| API REST | Disponibilização dos dados do sistema em formato JSON para consumo externo | Parcial: backlog, listas e relatório |
 
 ### Requisitos não funcionais
 
@@ -87,14 +88,15 @@ Os dados dos filmes exibidos na aplicação são obtidos da API do [TMDB](https:
 
 ## 3. Demonstração
 
-A aplicação ainda não foi implementada (Fase 1). Os protótipos das telas essenciais e a identidade visual estão em [`docs/prototipos/`](docs/prototipos/).
+A base da aplicação já roda localmente. Por enquanto não há telas próprias: o acesso é feito pelo painel administrativo e pela interface navegável da API do Django REST Framework.
 
-| Tela        | Descrição   |
-| ----------- | ----------- |
-| [preencher] | [preencher] |
+| Tela | Endereço local | Descrição |
+| ---- | -------------- | --------- |
+| Administração | http://127.0.0.1:8000/admin/ | Cadastro de filmes, listas e itens do backlog |
+| API do backlog | http://127.0.0.1:8000/api/backlog/ | Consulta e cadastro de itens do backlog do usuário logado |
 
-**Protótipo:** [URL do Figma ou arquivo em `docs/prototipos/`]  
-**Aplicação publicada:** disponível a partir da Fase 2.
+**Protótipo:** a definir em [`docs/prototipos/`](docs/prototipos/).  
+**Aplicação publicada:** ainda não publicada.
 
 ---
 
@@ -106,7 +108,7 @@ A aplicação ainda não foi implementada (Fase 1). Os protótipos das telas ess
 | Backend            | Django                                            | 5.2 LTS     |
 | API REST           | Django REST Framework                             | 3.x         |
 | Frontend           | Django Templates, HTML5, CSS3, JavaScript         | —           |
-| Banco de dados     | MySQL                                             | 8.0         |
+| Banco de dados     | MySQL (produção) / SQLite (desenvolvimento e testes) | 8.0 / —  |
 | API externa        | TMDB API (The Movie Database)                     | v3          |
 | Testes             | Django Test Framework + Postman                   | —           |
 | Segurança          | Bandit + OWASP ZAP                                | —           |
@@ -125,11 +127,11 @@ A aplicação ainda não foi implementada (Fase 1). Os protótipos das telas ess
 
 **Decisões relevantes:**
 
-- [Arquitetura monolítica escolhida por ser mais simples de desenvolver e manter no futuro do projeto.]
-- [MySQL 8.0 escolhido como banco de dados.]
-- [TMDB será utilizada como fonte das informações dos filmes.]
-- [Django REST Framework utilizado para a API REST.]
-- [A comunicação com a TMDB será feita pelo backend para não expor a chave da API.]
+- Arquitetura monolítica escolhida por ser mais simples de desenvolver e manter.
+- MySQL 8.0 escolhido como banco de dados; SQLite é usado no desenvolvimento local e nos testes, selecionado pela variável `DB_ENGINE`.
+- TMDB será utilizada como fonte das informações dos filmes (campo `tmdb_id` no modelo `Filme`).
+- Django REST Framework utilizado para a API REST.
+- A comunicação com a TMDB será feita pelo backend para não expor a chave da API.
 
 ### Endpoints principais
 
@@ -155,7 +157,9 @@ Contrato completo da API: [`docs/api/`](docs/api/)
 ├── README.md                 # Documentação principal do projeto
 ├── LICENSE                   # Termos de uso acadêmico
 ├── .gitignore                # Arquivos que não devem ser versionados
-├── .env.example              # Modelo de variáveis de ambiente (Fase 2)
+├── .env.example              # Modelo de variáveis de ambiente
+├── requirements.txt          # Dependências (SQLite)
+├── requirements-mysql.txt    # Dependências + driver do MySQL
 ├── docs/                     # Documentação do projeto
 │   ├── visao/                # Documento de Visão
 │   ├── modelagem/
@@ -167,7 +171,10 @@ Contrato completo da API: [`docs/api/`](docs/api/)
 │   ├── planejamento/         # Backlog, responsáveis e cronograma
 │   └── seguranca/            # Relatórios SAST e DAST (Fase 2)
 ├── images/                   # Figuras da documentação geral
-├── src/                      # Código-fonte da aplicação Django (Fase 2)
+├── src/                      # Código-fonte da aplicação Django
+│   ├── manage.py
+│   ├── reelbase/             # Configurações do projeto (settings, urls, wsgi)
+│   └── backlog/              # App de backlog, listas e relatório
 ├── tests/                    # Testes automatizados (Fase 2)
 └── scripts/                  # Scripts auxiliares de setup e deploy
 ```
@@ -194,7 +201,6 @@ Todo diagrama é versionado com o **arquivo-fonte editável** e uma **exportaç�
 | Vítor Camargo da Silva Oliveira | 22504727  | Arquiteto / Tech Lead       |
 | Luís Eduardo Carvalho Ferreira | 22505715  | Backend / Banco de Dados            |
 | Raphael Salvini Bourrus Henriques | 22501827  | Frontend / UI       |
-| [Nome completo]                | [000000]  | [preencher]       |
 
 **Professor responsável:** Felippe Pires Ferreira
 
@@ -209,14 +215,14 @@ As instruções abaixo executam a base Django desta etapa.
 - Git
 - Python 3.12+
 - SQLite (padrão para desenvolvimento e testes) ou MySQL 8.0
-- Conta no TMDB com um API Read Access Token
+- Conta no TMDB com um API Read Access Token (necessária quando a integração com a TMDB for implementada)
 
 ### Instalação e execução
 
 ```bash
 # 1. Clonar o repositório
-git clone [URL_DO_REPOSITORIO]
-cd [NOME_DA_PASTA]
+git clone https://github.com/VitorCso/Projeto_Reelbase.git
+cd Projeto_Reelbase
 
 # 2. Criar e ativar o ambiente virtual
 python -m venv .venv
@@ -229,7 +235,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 
 # 4. Configurar as variáveis de ambiente
-cp .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 # edite o arquivo .env com as credenciais locais
 
 # 5. Entrar no diretório da aplicação e aplicar as migrations
@@ -301,9 +307,9 @@ curl -b cookies.txt -X DELETE \
 
 ### Implantação
 
-- **Ambiente:** [provedor de hospedagem — Fase 2]
-- **URL de produção:** [https://... — Fase 2]
-- **Documentação da API:** [URL — Fase 2]
+- **Ambiente:** a definir
+- **URL de produção:** ainda não publicada
+- **Documentação da API:** a definir (OpenAPI/Swagger)
 - **Observações:** as variáveis de ambiente devem ser configuradas no painel do provedor; em produção, `DEBUG=False` e HTTPS obrigatório.
 
 ---
@@ -324,7 +330,7 @@ Variáveis de ambiente usadas pelo sistema. **Nunca publique senhas, tokens ou c
 | `DB_PASSWORD`            | MySQL       | Senha do banco                                   | `[local]` |
 | `DB_HOST`                | MySQL       | Host do banco                                    | `127.0.0.1` |
 | `DB_PORT`                | MySQL       | Porta do banco                                   | `3306` |
-| `TMDB_READ_ACCESS_TOKEN` | Sim         | Token de leitura da API do TMDB (cabeçalho Bearer) | `[obter em themoviedb.org]` |
+| `TMDB_READ_ACCESS_TOKEN` | Futuro      | Token de leitura da API do TMDB (cabeçalho Bearer); ainda não usado pelo código | `[obter em themoviedb.org]` |
 
 Credenciais reais ficam apenas no arquivo `.env`, que está listado no `.gitignore` e não é versionado.
 
@@ -339,13 +345,12 @@ python manage.py test backlog
 
 | Tipo       | Ferramenta                       | O que verifica |
 | ---------- | -------------------------------- | -------------- |
-| Unitários  | Django Test Framework            | [preencher na Fase 2] |
-| API        | Django REST Framework (APITestCase), Postman ou Insomnia | [preencher na Fase 2] |
-| Manuais    | Roteiro em `tests/` ou `docs/`   | [preencher na Fase 2] |
-| SAST       | [Bandit ou Semgrep]              | Código-fonte e dependências — relatório em `docs/seguranca/` |
+| API        | Django REST Framework (APITestCase) — `src/backlog/tests.py` | 12 testes: backlog, status, isolamento entre contas, unicidade, exportação CSV e listas |
+| Manuais    | Postman ou Insomnia; roteiro em `tests/` | A definir |
+| SAST       | Bandit                           | Código-fonte e dependências — relatório em `docs/seguranca/` |
 | DAST       | OWASP ZAP                        | Aplicação publicada do próprio grupo — relatório em `docs/seguranca/` |
 
-**Cobertura atual:** testes de criação, alteração, limpeza de status, isolamento entre contas e unicidade do backlog.
+**Cobertura atual:** 12 testes passando; a porcentagem de cobertura ainda não foi medida.
 
 ---
 
@@ -365,8 +370,8 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 
 - **Houve uso de IA neste projeto?** Sim
 - **Ferramentas utilizadas:** ChatGPT (OpenAI) e Claude (Anthropic)
-- **Finalidade:** apoio na organização do repositório e no uso do Git/GitHub; esclarecimento de conceitos técnicos; consulta sobre Python, Django, API REST, JSON, TMDB, MySQL, testes e segurança; apoio na revisão, organização e redação inicial de partes do README.
-- **O que NÃO foi delegado à IA:** definição do problema, objetivos, público-alvo, funcionalidades, requisitos, casos de uso, arquitetura e modelagem de dados.
+- **Finalidade:** apoio na organização do repositório e no uso do Git/GitHub; esclarecimento de conceitos técnicos; consulta sobre Python, Django, API REST, JSON, TMDB, MySQL, testes e segurança; apoio na revisão, organização e redação inicial de partes do README; apoio na elaboração do DER e do modelo lógico de dados a partir dos casos de uso definidos pelo grupo, com revisão do grupo.
+- **O que NÃO foi delegado à IA:** definição do problema, objetivos, público-alvo, funcionalidades, requisitos, casos de uso e arquitetura.
 
 ---
 
@@ -395,7 +400,7 @@ Mensagens curtas, no imperativo, seguindo o padrão:
 3. Abrir um *pull request* para revisão de outro integrante.
 4. Integrar à `main` somente após a revisão.
 
-**Issues e quadro de tarefas:** [link do GitHub Projects, Trello ou similar]
+**Issues e quadro de tarefas:** [GitHub Issues](https://github.com/VitorCso/Projeto_Reelbase/issues)
 
 ---
 
@@ -403,7 +408,8 @@ Mensagens curtas, no imperativo, seguindo o padrão:
 
 | Versão  | Data       | Descrição |
 | ------- | ---------- | --------- |
-| `0.1.0` | 2026-10-05 | Entrega da Fase 1 — documentação e arquitetura (tag `v0.1-fase1`) |
+| `0.2.0` | 2026-12-04 | Início da Fase 2: base Django, API de backlog e listas, exportação CSV e correções da documentação da Fase 1 |
+| `0.1.0` | 2026-10-05 | Entrega da Fase 1 — documentação e arquitetura |
 | `0.0.1` | 2026-10-04 | Estrutura inicial do repositório |
 
 ---
@@ -412,11 +418,14 @@ Mensagens curtas, no imperativo, seguindo o padrão:
 
 ### Problemas conhecidos
 
-- A aplicação ainda não foi implementada; esta versão contém apenas a documentação da Fase 1.
+- Ainda não há telas próprias nem cadastro de usuários: o login é feito pelo admin do Django.
+- Não existe rota para remover um item do backlog (`DELETE /api/backlog/{id}/`).
+- A integração com a TMDB ainda não foi implementada; os filmes são cadastrados pelo admin.
+- Os documentos de visão, arquitetura, contrato da API, protótipos e planejamento ainda não foram publicados em `docs/`.
 
 ### Roadmap (Fase 2)
 
-- [ ] Implementar a aplicação Django conforme a documentação da Fase 1
+- [x] Criar a base da aplicação Django (backlog, listas e exportação CSV)
 - [ ] Implementar cadastro, busca e relatório
 - [ ] Implementar e documentar a API REST própria (OpenAPI/Swagger)
 - [ ] Integrar a API do TMDB com tratamento de timeout, falhas e limites
@@ -436,8 +445,8 @@ Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
 ### Documentação complementar
 
 - Documento de Visão: [`docs/visao/`](docs/visao/)
-- Casos de uso (diagrama + especificações): [`docs/modelagem/casos-de-uso/`](docs/modelagem/casos-de-uso/)
-- Modelo de dados: [`docs/modelagem/banco-de-dados/`](docs/modelagem/banco-de-dados/)
+- Casos de uso: [especificações (PDF)](docs/modelagem/casos-de-uso/especificacoes-casos-de-uso-projeto-desenvolvimento-web.pdf) · [diagrama (PDF)](docs/modelagem/casos-de-uso/diagrama-casos-de-uso.pdf) · [diagrama (fonte draw.io)](docs/modelagem/casos-de-uso/diagrama-casos-de-uso.drawio)
+- Modelo de dados: [DER (PDF)](docs/modelagem/banco-de-dados/der.pdf)
 - Arquitetura: [`docs/arquitetura/`](docs/arquitetura/)
 - Contrato da API e plano de integração externa: [`docs/api/`](docs/api/)
 - Identidade visual e protótipos: [`docs/prototipos/`](docs/prototipos/)
@@ -454,6 +463,6 @@ Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
 
 ### Contato
 
-Dúvidas sobre o projeto: [e-mail institucional do grupo ou issue no repositório]
+Dúvidas sobre o projeto: abra uma [issue no repositório](https://github.com/VitorCso/Projeto_Reelbase/issues).
 
 **Agradecimentos:** Prof. Felippe Pires Ferreira.
