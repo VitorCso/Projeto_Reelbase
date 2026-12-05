@@ -139,8 +139,10 @@ A aplicação ainda não foi implementada (Fase 1). Os protótipos das telas ess
 | POST | `/api/backlog/` | Adicionar um filme ao backlog |
 | GET | `/api/backlog/{id}/` | Consultar um filme específico do backlog |
 | PATCH | `/api/backlog/{id}/` | Alterar status, nota ou comentário |
-| DELETE | `/api/backlog/{id}/` | Remover um filme do backlog |
-| GET | `/api/relatorios/resumo/` | Consultar um resumo do backlog |
+| GET | `/api/relatorios/exportar/` | Baixar relatório CSV do próprio backlog |
+| POST | `/api/filmes/{id}/listas/` | Vincular um filme a uma ou mais listas próprias |
+| POST | `/api/listas/{id}/filmes/` | Vincular um filme a uma lista própria |
+| DELETE | `/api/listas/{id}/filmes/{filme_id}/` | Retirar o filme da lista própria |
 
 Contrato completo da API: [`docs/api/`](docs/api/)
 
@@ -200,13 +202,13 @@ Todo diagrama é versionado com o **arquivo-fonte editável** e uma **exportaç�
 
 ## 8. Como executar
 
-> A implementação será entregue na Fase 2. As instruções abaixo descrevem o procedimento previsto e serão revisadas quando o código estiver no repositório.
+As instruções abaixo executam a base Django desta etapa.
 
 ### Pré-requisitos
 
 - Git
 - Python 3.12+
-- [PostgreSQL ou outro banco — confirmar]
+- SQLite (padrão para desenvolvimento e testes) ou MySQL 8.0
 - Conta no TMDB com um API Read Access Token
 
 ### Instalação e execução
@@ -230,7 +232,8 @@ pip install -r requirements.txt
 cp .env.example .env
 # edite o arquivo .env com as credenciais locais
 
-# 5. Aplicar as migrations
+# 5. Entrar no diretório da aplicação e aplicar as migrations
+cd src
 python manage.py migrate
 
 # 6. (Opcional) Criar um superusuário
@@ -241,6 +244,50 @@ python manage.py runserver
 ```
 
 **Acesso local:** http://127.0.0.1:8000
+
+### API de backlog
+
+As rotas usam autenticação de sessão do Django. Faça login no admin ou em outra interface que crie a sessão antes de chamar a API. Cada usuário só enxerga os próprios itens.
+
+```bash
+# criar um item (o filme precisa existir)
+curl -b cookies.txt -c cookies.txt -X POST http://127.0.0.1:8000/api/backlog/ \
+  -H "Content-Type: application/json" \
+  -d '{"filme": 1, "status": "Quero assistir"}'
+
+# consultar o próprio backlog
+curl -b cookies.txt http://127.0.0.1:8000/api/backlog/
+
+# alterar o status; valores aceitos: Quero assistir, Assistido, Abandonado
+curl -b cookies.txt -X PATCH http://127.0.0.1:8000/api/backlog/1/ \
+  -H "Content-Type: application/json" -d '{"status": "Assistido"}'
+
+# limpar o status sem apagar nota ou comentário
+curl -b cookies.txt -X PATCH http://127.0.0.1:8000/api/backlog/1/ \
+  -H "Content-Type: application/json" -d '{"status": null}'
+```
+
+O payload também pode atualizar `nota` e `comentario`; a data `status_atualizado_em` é registrada sempre que o status muda.
+
+Para baixar o relatório CSV do usuário autenticado:
+
+```bash
+curl -b cookies.txt http://127.0.0.1:8000/api/relatorios/exportar/ \
+  -o relatorio-backlog.csv
+```
+
+O arquivo contém linhas de resumo por status, total geral, nota média, quantidade de comentários e as informações de cada filme do backlog. Uma conta sem itens recebe o mesmo cabeçalho e totais zerados.
+
+Para organizar um filme em várias listas, envie todos os IDs em uma única operação. Se algum ID for inválido ou pertencer a outra conta, nenhum vínculo é alterado:
+
+```bash
+curl -b cookies.txt -X POST http://127.0.0.1:8000/api/filmes/1/listas/ \
+  -H "Content-Type: application/json" \
+  -d '{"lista_ids": [2, 3]}'
+
+curl -b cookies.txt -X DELETE \
+  http://127.0.0.1:8000/api/listas/2/filmes/1/
+```
 
 ### Implantação
 
@@ -261,7 +308,12 @@ Variáveis de ambiente usadas pelo sistema. **Nunca publique senhas, tokens ou c
 | `DEBUG`                  | Sim         | Modo de depuração (`False` em produção)          | `True` |
 | `ALLOWED_HOSTS`          | Sim         | Domínios autorizados, separados por vírgula      | `localhost,127.0.0.1` |
 | `CSRF_TRUSTED_ORIGINS`   | Produção    | Origens confiáveis para requisições com CSRF     | `https://[dominio]` |
-| `DATABASE_URL`           | Sim         | Conexão com o banco de dados                     | `postgresql://usuario:senha@localhost:5432/app` |
+| `DB_ENGINE`              | Não         | `sqlite` (padrão) ou `mysql`                     | `sqlite` |
+| `DB_NAME`                | Não         | Arquivo SQLite ou nome do banco MySQL            | `src/db.sqlite3` |
+| `DB_USER`                | MySQL       | Usuário do banco                                 | `root` |
+| `DB_PASSWORD`            | MySQL       | Senha do banco                                   | `[local]` |
+| `DB_HOST`                | MySQL       | Host do banco                                    | `127.0.0.1` |
+| `DB_PORT`                | MySQL       | Porta do banco                                   | `3306` |
 | `TMDB_READ_ACCESS_TOKEN` | Sim         | Token de leitura da API do TMDB (cabeçalho Bearer) | `[obter em themoviedb.org]` |
 
 Credenciais reais ficam apenas no arquivo `.env`, que está listado no `.gitignore` e não é versionado.
@@ -270,10 +322,9 @@ Credenciais reais ficam apenas no arquivo `.env`, que está listado no `.gitigno
 
 ## 10. Testes
 
-> Os testes serão implementados na Fase 2.
-
 ```bash
-python manage.py test
+cd src
+python manage.py test backlog
 ```
 
 | Tipo       | Ferramenta                       | O que verifica |
@@ -284,7 +335,7 @@ python manage.py test
 | SAST       | [Bandit ou Semgrep]              | Código-fonte e dependências — relatório em `docs/seguranca/` |
 | DAST       | OWASP ZAP                        | Aplicação publicada do próprio grupo — relatório em `docs/seguranca/` |
 
-**Cobertura atual:** não medida (Fase 1).
+**Cobertura atual:** testes de criação, alteração, limpeza de status, isolamento entre contas e unicidade do backlog.
 
 ---
 
