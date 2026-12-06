@@ -5,6 +5,15 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 
 from .media import poster
+from backlog.categorias import CategoriaEditarView, CategoriaRemoverView, CategoriasView
+from backlog.listas import (
+    FilmeAdicionarListasView,
+    FilmeRemoverView,
+    ListaDetalheView,
+    ListaExcluirView,
+    ListaRemoverFilmeView,
+    MinhasListasView,
+)
 from backlog.paginas import (
     BacklogRemoverView,
     BacklogSalvarView,
@@ -27,6 +36,15 @@ urlpatterns = [
     path("filmes/<int:pk>/backlog/", BacklogSalvarView.as_view(), name="filme-backlog-salvar"),
     path("filmes/<int:pk>/backlog/remover/", BacklogRemoverView.as_view(), name="filme-backlog-remover"),
     path("backlog/", MeuBacklogView.as_view(), name="meu-backlog"),
+    path("filmes/<int:pk>/listas/", FilmeAdicionarListasView.as_view(), name="filme-adicionar-listas"),
+    path("filmes/<int:pk>/remover/", FilmeRemoverView.as_view(), name="filme-remover"),
+    path("listas/", MinhasListasView.as_view(), name="minhas-listas"),
+    path("categorias/", CategoriasView.as_view(), name="categorias"),
+    path("categorias/<int:pk>/editar/", CategoriaEditarView.as_view(), name="categoria-editar"),
+    path("categorias/<int:pk>/remover/", CategoriaRemoverView.as_view(), name="categoria-remover"),
+    path("listas/<int:pk>/", ListaDetalheView.as_view(), name="lista-detalhe"),
+    path("listas/<int:pk>/excluir/", ListaExcluirView.as_view(), name="lista-excluir"),
+    path("listas/<int:pk>/filmes/<int:filme_pk>/remover/", ListaRemoverFilmeView.as_view(), name="lista-remover-filme"),
     path("relatorio/", RelatorioView.as_view(), name="relatorio"),
 ]
 

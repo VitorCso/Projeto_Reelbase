@@ -30,4 +30,24 @@
       </form>
     {% endif %}
   </section>
+  <section class="painel grupo" aria-labelledby="titulo-listas">
+    <h2 id="titulo-listas">Listas</h2>
+    {% if listas_do_filme %}
+      <p>Este filme está em:
+        {% for lista in listas_do_filme %}<a href="{% url 'lista-detalhe' lista.pk %}">{{ lista.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+      </p>
+    {% endif %}
+    {% if form_listas.fields.listas.queryset.exists %}
+      <form method="post" action="{% url 'filme-adicionar-listas' filme.pk %}" class="campos">
+        {% csrf_token %}
+        {{ form_listas.as_div }}
+        <div class="acoes"><button type="submit">Adicionar às listas</button></div>
+      </form>
+    {% else %}
+      <p>Você ainda não tem listas. <a href="{% url 'minhas-listas' %}">Criar uma lista</a></p>
+    {% endif %}
+  </section>
+  {% if pode_remover %}
+    <p class="acoes"><a class="botao" href="{% url 'filme-remover' filme.pk %}">Remover filme do catálogo</a></p>
+  {% endif %}
 {% endblock %}

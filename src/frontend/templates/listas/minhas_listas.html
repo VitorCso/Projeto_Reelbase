@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Minhas listas | Reelbase{% endblock %}
+{% block content %}
+  <h1>Minhas listas</h1>
+  <form method="post" class="painel campos">
+    {% csrf_token %}
+    <h2>Nova lista</h2>
+    {{ form.as_div }}
+    <div class="acoes"><button type="submit">Criar lista</button></div>
+  </form>
+  <ul class="grade">
+    {% for lista in listas %}
+      <li class="painel">
+        <h2><a href="{% url 'lista-detalhe' lista.pk %}">{{ lista.nome }}</a></h2>
+        {% if lista.descricao %}<p>{{ lista.descricao }}</p>{% endif %}
+        <p>{{ lista.filmes.all|length }} filme{{ lista.filmes.all|length|pluralize }}</p>
+      </li>
+    {% empty %}
+      <li>Você ainda não criou nenhuma lista.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

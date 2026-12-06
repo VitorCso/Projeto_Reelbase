@@ -46,7 +46,8 @@ class Filme(models.Model):
 
 class Lista(models.Model):
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="listas")
-    nome = models.CharField(max_length=100)
+    nome = models.CharField(max_length=60)
+    descricao = models.CharField(max_length=300, blank=True, default="")
     filmes = models.ManyToManyField(Filme, related_name="listas", blank=True)
 
     class Meta:
