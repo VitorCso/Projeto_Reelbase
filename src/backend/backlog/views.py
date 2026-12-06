@@ -23,7 +23,7 @@ class BacklogListCreateView(generics.ListCreateAPIView):
         return ItemBacklog.objects.filter(usuario=self.request.user).select_related("filme")
 
 
-class BacklogDetailView(generics.RetrieveUpdateAPIView):
+class BacklogDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ItemBacklogSerializer
     permission_classes = [IsAuthenticated]
 

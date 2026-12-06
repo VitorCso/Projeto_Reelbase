@@ -32,12 +32,12 @@ class BacklogApiTests(APITestCase):
         self.assertEqual(response.data["status"], "Assistido")
 
     def test_remove_status_preserva_nota_e_comentario(self):
-        item = ItemBacklog.objects.create(usuario=self.user, filme=self.filme, status="Assistido", nota=9, comentario="Ótimo")
+        item = ItemBacklog.objects.create(usuario=self.user, filme=self.filme, status="Assistido", nota=4, comentario="Ótimo")
         response = self.client.patch(f"/api/backlog/{item.id}/", {"status": None}, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         item.refresh_from_db()
         self.assertIsNone(item.status)
-        self.assertEqual(item.nota, 9)
+        self.assertEqual(item.nota, 4)
         self.assertEqual(item.comentario, "Ótimo")
 
     def test_nao_permite_registro_de_outro_usuario(self):
@@ -52,7 +52,7 @@ class BacklogApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_exporta_csv_com_resumo_e_filmes_do_usuario(self):
-        ItemBacklog.objects.create(usuario=self.user, filme=self.filme, status="Assistido", nota=8, comentario="Bom")
+        ItemBacklog.objects.create(usuario=self.user, filme=self.filme, status="Assistido", nota=3, comentario="Bom")
         response = self.client.get("/api/relatorios/exportar/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
@@ -74,7 +74,7 @@ class BacklogApiTests(APITestCase):
 
     def test_exportacao_isola_dados_de_outra_conta(self):
         outro_filme = Filme.objects.create(titulo="Filme de outra conta")
-        ItemBacklog.objects.create(usuario=self.other_user, filme=outro_filme, status="Assistido", nota=10, comentario="Privado")
+        ItemBacklog.objects.create(usuario=self.other_user, filme=outro_filme, status="Assistido", nota=5, comentario="Privado")
         response = self.client.get("/api/relatorios/exportar/")
         csv_text = response.content.decode("utf-8-sig")
         self.assertNotIn("Filme de outra conta", csv_text)
@@ -125,11 +125,11 @@ class BacklogApiTests(APITestCase):
     def test_remove_vinculo_preserva_filme_outras_listas_e_backlog(self):
         self.lista.filmes.add(self.filme)
         self.outra_lista.filmes.add(self.filme)
-        item = ItemBacklog.objects.create(usuario=self.user, filme=self.filme, status="Assistido", nota=9, comentario="Excelente")
+        item = ItemBacklog.objects.create(usuario=self.user, filme=self.filme, status="Assistido", nota=4, comentario="Excelente")
         response = self.client.delete(f"/api/listas/{self.lista.id}/filmes/{self.filme.id}/")
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(self.lista.filmes.filter(pk=self.filme.id).exists())
         self.assertTrue(self.outra_lista.filmes.filter(pk=self.filme.id).exists())
         self.assertTrue(Filme.objects.filter(pk=self.filme.id).exists())
         item.refresh_from_db()
-        self.assertEqual((item.status, item.nota, item.comentario), ("Assistido", 9, "Excelente"))
+        self.assertEqual((item.status, item.nota, item.comentario), ("Assistido", 4, "Excelente"))

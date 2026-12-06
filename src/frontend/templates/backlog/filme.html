@@ -14,4 +14,20 @@
       {% if item.status %}<p>Seu status <strong>{{ item.status }}</strong></p>{% endif %}
     </div>
   </article>
+  <section class="painel grupo" aria-labelledby="titulo-backlog">
+    <h2 id="titulo-backlog">{% if item %}No seu backlog{% else %}Adicionar ao seu backlog{% endif %}</h2>
+    <form method="post" action="{% url 'filme-backlog-salvar' filme.pk %}" class="campos">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <div class="acoes">
+        <button type="submit">{% if item %}Salvar alterações{% else %}Adicionar ao backlog{% endif %}</button>
+      </div>
+    </form>
+    {% if item %}
+      <form method="post" action="{% url 'filme-backlog-remover' filme.pk %}" class="acoes">
+        {% csrf_token %}
+        <button type="submit" class="discreto">Remover do backlog</button>
+      </form>
+    {% endif %}
+  </section>
 {% endblock %}
