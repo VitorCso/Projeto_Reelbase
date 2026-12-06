@@ -12,7 +12,7 @@ Neste documento, **implementado** indica algo que já existe no repositório e *
 
 ## 1. Paleta de cores
 
-![Paleta de cores](paleta-de-cores.png)
+![Paleta de cores](images/paleta-de-cores.png)
 
 Fonte editável: [`paleta-de-cores.drawio`](paleta-de-cores.drawio) · Vetor: [`paleta-de-cores.svg`](paleta-de-cores.svg)
 
