@@ -11,8 +11,8 @@
   <ul class="grade">
     {% for item in itens %}
       <li class="painel filme">
-        {% if item.filme.poster %}
-          <img src="{{ item.filme.poster.url }}" alt="Pôster de {{ item.filme.titulo }}" loading="lazy">
+        {% if item.filme.imagem_url %}
+          <img src="{{ item.filme.imagem_url }}" alt="Pôster de {{ item.filme.titulo }}" loading="lazy">
         {% endif %}
         <h2><a href="{% url 'filme-detalhe' item.filme.pk %}">{{ item.filme.titulo }}</a></h2>
         <p>{{ item.status|default:"Sem status" }}</p>

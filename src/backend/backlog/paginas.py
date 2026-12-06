@@ -59,6 +59,10 @@ class FilmeDetalheView(LoginRequiredMixin, DetailView):
         context["form_listas"] = AdicionarAListasForm(usuario=usuario)
         context["listas_do_filme"] = self.object.listas.filter(usuario=usuario)
         context["pode_remover"] = usuario.is_staff and usuario.has_perm("backlog.delete_filme")
+        context["comentarios"] = (
+            ItemBacklog.objects.filter(filme=self.object).exclude(comentario="")
+            .select_related("usuario").order_by("-comentado_em", "-pk")
+        )
         return context
 
 
@@ -173,3 +177,51 @@ class RelatorioView(LoginRequiredMixin, TemplateView):
             "proprio": usuario == self.request.user,
             "usuarios": get_user_model().objects.order_by("username") if pode_consultar else [],
         }
+
+
+class BacklogRemoverNotaView(LoginRequiredMixin, View):
+    """UC20: confirma e remove só a nota do usuário."""
+
+    def item(self, request, pk):
+        return get_object_or_404(ItemBacklog, usuario=request.user, filme_id=pk, nota__isnull=False)
+
+    def get(self, request, pk):
+        item = self.item(request, pk)
+        return render(request, "confirmar.html", {
+            "titulo": f"Remover a sua nota de \"{item.filme.titulo}\"?",
+            "texto": f"A sua nota {item.nota} de 5 será apagada. O status e o comentário continuam.",
+            "acao": reverse("filme-nota-remover", args=[pk]),
+            "botao": "Remover nota",
+            "cancelar": reverse("filme-detalhe", args=[pk]),
+        })
+
+    def post(self, request, pk):
+        item = self.item(request, pk)
+        item.nota = None
+        item.save()
+        messages.success(request, "Nota removida.")
+        return redirect("filme-detalhe", pk=pk)
+
+
+class BacklogRemoverComentarioView(LoginRequiredMixin, View):
+    """UC23: confirma e remove só o comentário do usuário."""
+
+    def item(self, request, pk):
+        return get_object_or_404(ItemBacklog.objects.exclude(comentario=""), usuario=request.user, filme_id=pk)
+
+    def get(self, request, pk):
+        item = self.item(request, pk)
+        return render(request, "confirmar.html", {
+            "titulo": f"Excluir o seu comentário sobre \"{item.filme.titulo}\"?",
+            "texto": "O comentário será apagado. Depois você pode comentar de novo. O status e a nota continuam.",
+            "acao": reverse("filme-comentario-remover", args=[pk]),
+            "botao": "Excluir comentário",
+            "cancelar": reverse("filme-detalhe", args=[pk]),
+        })
+
+    def post(self, request, pk):
+        item = self.item(request, pk)
+        item.comentario = ""
+        item.save()
+        messages.success(request, "Comentário excluído.")
+        return redirect("filme-detalhe", pk=pk)

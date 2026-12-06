@@ -10,8 +10,8 @@
   <ul class="grade">
     {% for filme in lista.filmes.all %}
       <li class="painel filme">
-        {% if filme.poster %}
-          <img src="{{ filme.poster.url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
+        {% if filme.imagem_url %}
+          <img src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
         {% endif %}
         <h2><a href="{% url 'filme-detalhe' filme.pk %}">{{ filme.titulo }}</a></h2>
         {% if filme.ano_lancamento %}<p>{{ filme.ano_lancamento }}</p>{% endif %}

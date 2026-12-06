@@ -16,13 +16,13 @@
   <ul class="grade">
     {% for filme in filmes %}
       <li class="painel filme">
-        {% if filme.poster %}
-          <img src="{{ filme.poster.url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
+        {% if filme.imagem_url %}
+          <img src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
         {% endif %}
         <h2><a href="{% url 'filme-detalhe' filme.pk %}">{{ filme.titulo }}</a></h2>
         {% if filme.ano_lancamento %}<p>{{ filme.ano_lancamento }}</p>{% endif %}
         {% if filme.generos.all %}<p>{{ filme.generos.all|join:", " }}</p>{% endif %}
-        <p>Nota média {{ filme.nota_media|floatformat:1|default:"ainda indisponível" }}</p>
+        <p>Nota média {{ filme.nota_media|floatformat:1|default:"sem avaliações" }}</p>
       </li>
     {% empty %}
       <li>Nenhum filme encontrado. Tente outro título ou ajuste os filtros.</li>
