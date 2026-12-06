@@ -15,9 +15,13 @@
         {% if user.is_authenticated %}
           <a href="{% url 'catalogo' %}">Catálogo</a>
           <a href="{% url 'meu-backlog' %}">Meu backlog</a>
+          <a href="{% url 'minhas-listas' %}">Minhas listas</a>
           <a href="{% url 'relatorio' %}">Relatório</a>
           {% if user.is_staff and perms.backlog.add_filme %}
             <a href="{% url 'filme-novo' %}">Cadastrar filme</a>
+          {% endif %}
+          {% if user.is_staff and perms.backlog.add_categoria %}
+            <a href="{% url 'categorias' %}">Categorias</a>
           {% endif %}
           <form action="{% url 'contas:sair' %}" method="post">
             {% csrf_token %}

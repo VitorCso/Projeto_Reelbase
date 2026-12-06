@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
-from .forms import CatalogoFiltroForm, FilmeForm, ItemBacklogForm, MeuBacklogFiltroForm
+from .forms import AdicionarAListasForm, CatalogoFiltroForm, FilmeForm, ItemBacklogForm, MeuBacklogFiltroForm
 from .models import Filme, ItemBacklog
 from .reports import get_report_data
 
@@ -55,6 +55,10 @@ class FilmeDetalheView(LoginRequiredMixin, DetailView):
         item = ItemBacklog.objects.filter(usuario=self.request.user, filme=self.object).first()
         context["item"] = item
         context.setdefault("form", ItemBacklogForm(instance=item))
+        usuario = self.request.user
+        context["form_listas"] = AdicionarAListasForm(usuario=usuario)
+        context["listas_do_filme"] = self.object.listas.filter(usuario=usuario)
+        context["pode_remover"] = usuario.is_staff and usuario.has_perm("backlog.delete_filme")
         return context
 
 

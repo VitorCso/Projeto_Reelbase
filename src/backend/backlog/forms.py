@@ -2,7 +2,7 @@ from hashlib import sha256
 
 from django import forms
 
-from .models import Categoria, Filme, ItemBacklog, TipoCategoria
+from .models import Categoria, Filme, ItemBacklog, Lista, TipoCategoria
 
 
 class CatalogoFiltroForm(forms.Form):
@@ -86,3 +86,54 @@ class MeuBacklogFiltroForm(forms.Form):
         label="Status", required=False,
         choices=[("", "Todos")] + list(ItemBacklog.STATUS_CHOICES) + [("sem", "Sem status")],
     )
+
+
+class ListaForm(forms.ModelForm):
+    class Meta:
+        model = Lista
+        fields = ("nome", "descricao")
+        labels = {"nome": "Nome da lista", "descricao": "Descrição (opcional)"}
+        help_texts = {"nome": "Até 60 caracteres."}
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.usuario = usuario
+
+    def clean_nome(self):
+        nome = self.cleaned_data["nome"].strip()
+        if not nome:
+            raise forms.ValidationError("Informe o nome da lista.")
+        if Lista.objects.filter(usuario=self.usuario, nome__iexact=nome).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("Você já tem uma lista com esse nome.")
+        return nome
+
+    def save(self, commit=True):
+        self.instance.usuario = self.usuario
+        return super().save(commit)
+
+
+class AdicionarAListasForm(forms.Form):
+    listas = forms.ModelMultipleChoiceField(
+        label="Suas listas", queryset=Lista.objects.none(), widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": "Escolha pelo menos uma lista."},
+    )
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["listas"].queryset = Lista.objects.filter(usuario=usuario)
+
+
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ("nome", "tipo")
+        labels = {"nome": "Nome", "tipo": "Tipo"}
+        help_texts = {"nome": "Até 60 caracteres, sem repetir dentro do mesmo tipo."}
+
+    def clean(self):
+        dados = super().clean()
+        nome, tipo = (dados.get("nome") or "").strip(), dados.get("tipo")
+        if nome and tipo and Categoria.objects.filter(nome__iexact=nome, tipo=tipo).exclude(pk=self.instance.pk).exists():
+            self.add_error("nome", "Já existe uma categoria com esse nome neste tipo.")
+        dados["nome"] = nome
+        return dados
