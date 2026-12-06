@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar filme | Reelbase{% endblock %}
+{% block content %}
+  <section class="painel estreito">
+    <h1>Cadastrar filme</h1>
+    <form method="post" enctype="multipart/form-data" class="campos">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <div class="acoes">
+        <button type="submit">Salvar filme</button>
+        <a href="{% url 'catalogo' %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

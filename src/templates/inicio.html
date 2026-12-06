@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="painel abertura">
+    <h1>Seu backlog de filmes</h1>
+    <p>Encontre filmes no catálogo e acompanhe o que você já assistiu.</p>
+    {% if user.is_authenticated %}
+      <a class="botao" href="{% url 'catalogo' %}">Ver catálogo</a>
+    {% else %}
+      <a class="botao" href="{% url 'contas:cadastro' %}">Criar conta</a>
+    {% endif %}
+  </section>
+{% endblock %}

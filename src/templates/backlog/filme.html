@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ filme.titulo }} | Reelbase{% endblock %}
+{% block content %}
+  <a href="{% url 'catalogo' %}">Voltar ao catálogo</a>
+  <article class="painel detalhe">
+    {% if filme.poster %}<img src="{{ filme.poster.url }}" alt="Pôster de {{ filme.titulo }}">{% endif %}
+    <div>
+      <h1>{{ filme.titulo }}</h1>
+      {% if filme.ano_lancamento %}<p>Ano {{ filme.ano_lancamento }}</p>{% endif %}
+      {% if filme.duracao %}<p>Duração de {{ filme.duracao }} minutos</p>{% endif %}
+      {% if filme.generos.all %}<p>{{ filme.generos.all|join:", " }}</p>{% endif %}
+      <p>Nota média {{ filme.nota_media|floatformat:1|default:"ainda indisponível" }}</p>
+      {% if filme.sinopse %}<p>{{ filme.sinopse }}</p>{% endif %}
+      {% if item.status %}<p>Seu status <strong>{{ item.status }}</strong></p>{% endif %}
+    </div>
+  </article>
+{% endblock %}

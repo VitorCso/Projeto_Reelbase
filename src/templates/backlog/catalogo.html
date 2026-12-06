@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Catálogo | Reelbase{% endblock %}
+{% block content %}
+  <h1>Catálogo de filmes</h1>
+  <form method="get" class="painel filtros">
+    {{ filtros.as_div }}
+    <div class="acoes">
+      <button type="submit">Buscar</button>
+      <a href="{% url 'catalogo' %}">Limpar filtros</a>
+    </div>
+  </form>
+  {% if filtros.errors %}
+    <p role="status">A busca foi aplicada com os campos válidos. Confira os filtros acima.</p>
+  {% endif %}
+  <p>{{ paginator.count }} resultado{{ paginator.count|pluralize }}</p>
+  <ul class="grade">
+    {% for filme in filmes %}
+      <li class="painel filme">
+        {% if filme.poster %}
+          <img src="{{ filme.poster.url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
+        {% endif %}
+        <h2><a href="{% url 'filme-detalhe' filme.pk %}">{{ filme.titulo }}</a></h2>
+        {% if filme.ano_lancamento %}<p>{{ filme.ano_lancamento }}</p>{% endif %}
+        {% if filme.generos.all %}<p>{{ filme.generos.all|join:", " }}</p>{% endif %}
+        <p>Nota média {{ filme.nota_media|floatformat:1|default:"ainda indisponível" }}</p>
+      </li>
+    {% empty %}
+      <li>Nenhum filme encontrado. Tente outro título ou ajuste os filtros.</li>
+    {% endfor %}
+  </ul>
+  {% if is_paginated %}
+    <nav class="paginacao" aria-label="Paginação do catálogo">
+      {% if page_obj.has_previous %}
+        <a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+      {% endif %}
+      <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}
