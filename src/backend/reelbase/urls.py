@@ -5,6 +5,7 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 
 from .media import poster
+from backlog.descobrir import DescobrirView, ImportarFilmeView
 from backlog.categorias import CategoriaEditarView, CategoriaRemoverView, CategoriasView
 from backlog.listas import (
     FilmeAdicionarListasView,
@@ -15,6 +16,8 @@ from backlog.listas import (
     MinhasListasView,
 )
 from backlog.paginas import (
+    BacklogRemoverComentarioView,
+    BacklogRemoverNotaView,
     BacklogRemoverView,
     BacklogSalvarView,
     CatalogoView,
@@ -32,9 +35,13 @@ urlpatterns = [
     path("conta/", include("contas.urls")),
     path("filmes/", CatalogoView.as_view(), name="catalogo"),
     path("filmes/novo/", FilmeNovoView.as_view(), name="filme-novo"),
+    path("filmes/descobrir/", DescobrirView.as_view(), name="descobrir"),
+    path("filmes/importar/", ImportarFilmeView.as_view(), name="filme-importar"),
     path("filmes/<int:pk>/", FilmeDetalheView.as_view(), name="filme-detalhe"),
     path("filmes/<int:pk>/backlog/", BacklogSalvarView.as_view(), name="filme-backlog-salvar"),
     path("filmes/<int:pk>/backlog/remover/", BacklogRemoverView.as_view(), name="filme-backlog-remover"),
+    path("filmes/<int:pk>/nota/remover/", BacklogRemoverNotaView.as_view(), name="filme-nota-remover"),
+    path("filmes/<int:pk>/comentario/remover/", BacklogRemoverComentarioView.as_view(), name="filme-comentario-remover"),
     path("backlog/", MeuBacklogView.as_view(), name="meu-backlog"),
     path("filmes/<int:pk>/listas/", FilmeAdicionarListasView.as_view(), name="filme-adicionar-listas"),
     path("filmes/<int:pk>/remover/", FilmeRemoverView.as_view(), name="filme-remover"),

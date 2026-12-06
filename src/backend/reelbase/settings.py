@@ -98,6 +98,9 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
     "contas.backends.EmailBackend",
 ]
+TMDB_READ_ACCESS_TOKEN = os.getenv("TMDB_READ_ACCESS_TOKEN", "")
+TMDB_TIMEOUT = float(os.getenv("TMDB_TIMEOUT", "5"))
+
 LOGIN_URL = "contas:entrar"
 LOGIN_REDIRECT_URL = "catalogo"
 LOGOUT_REDIRECT_URL = "inicio"

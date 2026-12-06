@@ -3,13 +3,13 @@
 {% block content %}
   <a href="{% url 'catalogo' %}">Voltar ao catálogo</a>
   <article class="painel detalhe">
-    {% if filme.poster %}<img src="{{ filme.poster.url }}" alt="Pôster de {{ filme.titulo }}">{% endif %}
+    {% if filme.imagem_url %}<img src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}">{% endif %}
     <div>
       <h1>{{ filme.titulo }}</h1>
       {% if filme.ano_lancamento %}<p>Ano {{ filme.ano_lancamento }}</p>{% endif %}
       {% if filme.duracao %}<p>Duração de {{ filme.duracao }} minutos</p>{% endif %}
       {% if filme.generos.all %}<p>{{ filme.generos.all|join:", " }}</p>{% endif %}
-      <p>Nota média {{ filme.nota_media|floatformat:1|default:"ainda indisponível" }}</p>
+      <p>Nota média {{ filme.nota_media|floatformat:1|default:"sem avaliações" }}</p>
       {% if filme.sinopse %}<p>{{ filme.sinopse }}</p>{% endif %}
       {% if item.status %}<p>Seu status <strong>{{ item.status }}</strong></p>{% endif %}
     </div>
@@ -23,12 +23,33 @@
         <button type="submit">{% if item %}Salvar alterações{% else %}Adicionar ao backlog{% endif %}</button>
       </div>
     </form>
+    {% if item.nota or item.comentario %}
+      <p class="acoes">
+        {% if item.nota %}<span>Sua nota: <strong>{{ item.nota }} de 5</strong></span>
+          <a href="{% url 'filme-nota-remover' filme.pk %}">Remover nota</a>{% endif %}
+        {% if item.comentario %}<a href="{% url 'filme-comentario-remover' filme.pk %}">Excluir comentário</a>{% endif %}
+      </p>
+    {% endif %}
     {% if item %}
       <form method="post" action="{% url 'filme-backlog-remover' filme.pk %}" class="acoes">
         {% csrf_token %}
         <button type="submit" class="discreto">Remover do backlog</button>
       </form>
     {% endif %}
+  </section>
+  <section class="painel grupo" aria-labelledby="titulo-comentarios">
+    <h2 id="titulo-comentarios">Comentários</h2>
+    {% for outro in comentarios %}
+      <article class="grupo">
+        <p><strong>{{ outro.usuario.username }}</strong>
+          {% if outro.comentado_em %} · {{ outro.comentado_em|date:"d/m/Y H:i" }}{% endif %}
+          {% if outro.comentario_editado_em %} · editado em {{ outro.comentario_editado_em|date:"d/m/Y H:i" }}{% endif %}
+        </p>
+        <p>{{ outro.comentario|linebreaksbr }}</p>
+      </article>
+    {% empty %}
+      <p>Ninguém comentou este filme ainda.</p>
+    {% endfor %}
   </section>
   <section class="painel grupo" aria-labelledby="titulo-listas">
     <h2 id="titulo-listas">Listas</h2>
