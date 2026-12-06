@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from .media import poster
 from backlog.paginas import CatalogoView, FilmeDetalheView, FilmeNovoView, RelatorioView
 
 
@@ -18,4 +19,7 @@ urlpatterns = [
     path("relatorio/", RelatorioView.as_view(), name="relatorio"),
 ]
 
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns.append(path("media/posteres/<str:nome>", poster))
