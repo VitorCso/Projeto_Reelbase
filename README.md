@@ -64,16 +64,17 @@ Os dados dos filmes exibidos na aplicação são obtidos da API do [TMDB](https:
 
 | Funcionalidade | Descrição | Status |
 | -------------- | --------- | ------ |
-| Autenticação | Cadastro, login e logout de usuários | Parcial: login pela sessão do Django (admin) |
-| Busca de filmes | Pesquisa de filmes utilizando dados da API do TMDB | Planejada |
-| Visualização de filmes | Exibição de informações como título, sinopse, gênero, lançamento e avaliação | Planejada |
+| Autenticação | Cadastro, login por usuário ou e-mail e logout por sessão | Implementada |
+| Busca de filmes | Pesquisa pelo título no catálogo local | Implementada |
+| Cadastro de filmes | Inclusão no catálogo com dados, gêneros e pôster | Implementada para a administração |
+| Visualização de filmes | Exibição de informações como título, sinopse, gênero, lançamento e avaliação | Implementada |
 | Backlog de filmes | Adição de filmes à lista pessoal do usuário | Implementada (API) |
 | Gerenciamento do backlog | Consulta, alteração e remoção de filmes da lista pessoal | Parcial: consulta e alteração; remoção pendente |
 | Listas pessoais | Organização dos filmes em listas do próprio usuário | Implementada (API) |
 | Status dos filmes | Classificação dos filmes como Quero assistir, Assistido ou Abandonado | Implementada (API) |
 | Avaliação de filmes | Registro de nota e comentário pessoal para filmes assistidos | Implementada (API) |
-| Filtros | Busca e filtragem dos filmes por status, gênero, ano ou avaliação | Planejada |
-| Relatórios | Exibição de informações consolidadas sobre o backlog do usuário | Parcial: dados consolidados no CSV |
+| Filtros | Busca combinada por gênero, ano e nota média mínima | Implementada no catálogo |
+| Relatórios | Exibição de informações consolidadas sobre o backlog do usuário | Implementada |
 | Exportação de relatório | Exportação ou impressão das informações do relatório | Implementada (CSV) |
 | API REST | Disponibilização dos dados do sistema em formato JSON para consumo externo | Parcial: backlog, listas e relatório |
 
@@ -88,10 +89,14 @@ Os dados dos filmes exibidos na aplicação são obtidos da API do [TMDB](https:
 
 ## 3. Demonstração
 
-A base da aplicação já roda localmente. Por enquanto não há telas próprias: o acesso é feito pelo painel administrativo e pela interface navegável da API do Django REST Framework.
+A aplicação já roda localmente com telas para contas, catálogo, busca e relatório.
 
 | Tela | Endereço local | Descrição |
 | ---- | -------------- | --------- |
+| Início | http://127.0.0.1:8000/ | Links para criar conta e entrar |
+| Catálogo | http://127.0.0.1:8000/filmes/ | Busca por título, filtros, detalhes e paginação |
+| Novo filme | http://127.0.0.1:8000/filmes/novo/ | Cadastro manual por administrador com permissão |
+| Relatório | http://127.0.0.1:8000/relatorio/ | Totais, filmes por status e download do próprio CSV |
 | Administração | http://127.0.0.1:8000/admin/ | Cadastro de filmes, listas e itens do backlog |
 | API do backlog | http://127.0.0.1:8000/api/backlog/ | Consulta e cadastro de itens do backlog do usuário logado |
 
@@ -251,6 +256,10 @@ python manage.py runserver
 
 **Acesso local:** http://127.0.0.1:8000
 
+Para demonstrar o cadastro de filmes, entre com o superusuário e cadastre as
+categorias desejadas do tipo Gênero no painel administrativo. Os pôsteres de
+desenvolvimento são gravados em `media/` por padrão.
+
 Para usar MySQL, instale as dependências com `python -m pip install -r requirements-mysql.txt`
 e preencha `DB_ENGINE=mysql` e as opções de conexão no `.env`. O driver
 `mysqlclient` pode exigir as bibliotecas de desenvolvimento do MySQL no sistema.
@@ -340,7 +349,7 @@ Credenciais reais ficam apenas no arquivo `.env`, que está listado no `.gitigno
 
 ```bash
 cd src
-python manage.py test backlog
+python manage.py test contas backlog
 ```
 
 | Tipo       | Ferramenta                       | O que verifica |
@@ -418,7 +427,6 @@ Mensagens curtas, no imperativo, seguindo o padrão:
 
 ### Problemas conhecidos
 
-- Ainda não há telas próprias nem cadastro de usuários: o login é feito pelo admin do Django.
 - Não existe rota para remover um item do backlog (`DELETE /api/backlog/{id}/`).
 - A integração com a TMDB ainda não foi implementada; os filmes são cadastrados pelo admin.
 - Os documentos de visão, arquitetura, contrato da API, protótipos e planejamento ainda não foram publicados em `docs/`.

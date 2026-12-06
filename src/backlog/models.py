@@ -2,10 +2,39 @@ from django.conf import settings
 from django.db import models
 
 
+class TipoCategoria(models.Model):
+    GENERO = "Gênero"
+    nome = models.CharField(max_length=60, unique=True)
+
+    def __str__(self):
+        return self.nome
+
+
+class Categoria(models.Model):
+    nome = models.CharField(max_length=60)
+    tipo = models.ForeignKey(TipoCategoria, on_delete=models.CASCADE)
+
+    class Meta:
+        ordering = ["nome", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["tipo", "nome"], name="categoria_nome_por_tipo"),
+        ]
+
+    def __str__(self):
+        return self.nome
+
+
 class Filme(models.Model):
     titulo = models.CharField(max_length=255)
     ano_lancamento = models.PositiveSmallIntegerField(null=True, blank=True)
     tmdb_id = models.PositiveBigIntegerField(null=True, blank=True, unique=True)
+    sinopse = models.TextField(blank=True)
+    duracao = models.PositiveSmallIntegerField(null=True, blank=True)
+    poster = models.ImageField(upload_to="posteres/", blank=True)
+    generos = models.ManyToManyField(
+        Categoria, blank=True, limit_choices_to={"tipo__nome": TipoCategoria.GENERO}
+    )
+    chave_cadastro = models.CharField(max_length=64, unique=True, null=True, editable=False)
 
     class Meta:
         ordering = ["titulo"]
