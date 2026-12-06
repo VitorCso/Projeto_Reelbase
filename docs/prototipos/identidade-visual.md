@@ -12,7 +12,7 @@ Neste documento, **implementado** indica algo que já existe no repositório e *
 
 ## 1. Paleta de cores
 
-![Paleta de cores](main/images/paleta-de-cores.png)
+![Paleta de cores](Projeto_Reelbase/tree/main/images/paleta-de-cores.png)
 
 | Cor | Hexadecimal | Uso | Situação |
 | --- | --- | --- | --- |
