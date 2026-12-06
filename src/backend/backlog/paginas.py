@@ -4,11 +4,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Avg
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
-from .forms import CatalogoFiltroForm, FilmeForm
+from .forms import CatalogoFiltroForm, FilmeForm, ItemBacklogForm, MeuBacklogFiltroForm
 from .models import Filme, ItemBacklog
 from .reports import get_report_data
 
@@ -51,8 +52,72 @@ class FilmeDetalheView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["item"] = ItemBacklog.objects.filter(usuario=self.request.user, filme=self.object).first()
+        item = ItemBacklog.objects.filter(usuario=self.request.user, filme=self.object).first()
+        context["item"] = item
+        context.setdefault("form", ItemBacklogForm(instance=item))
         return context
+
+
+class BacklogSalvarView(LoginRequiredMixin, View):
+    """Adiciona o filme ao backlog do usuário ou altera status, nota e comentário."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        filme = get_object_or_404(Filme, pk=pk)
+        item = ItemBacklog.objects.filter(usuario=request.user, filme=filme).first()
+        novo = item is None
+        form = ItemBacklogForm(request.POST, instance=item or ItemBacklog(usuario=request.user, filme=filme))
+        if not form.is_valid():
+            detalhe = FilmeDetalheView()
+            detalhe.setup(request, pk=pk)
+            detalhe.object = detalhe.get_object()
+            contexto = detalhe.get_context_data(form=form)
+            return render(request, detalhe.template_name, contexto, status=400)
+        try:
+            with transaction.atomic():
+                form.save()
+        except IntegrityError:
+            messages.error(request, "Este filme já está no seu backlog. Atualize a página e tente de novo.")
+            return redirect("filme-detalhe", pk=pk)
+        messages.success(request, "Filme adicionado ao seu backlog." if novo else "Backlog atualizado.")
+        return redirect("filme-detalhe", pk=pk)
+
+
+class BacklogRemoverView(LoginRequiredMixin, View):
+    """Remove o filme do backlog do usuário, com status, nota e comentário."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        filme = get_object_or_404(Filme, pk=pk)
+        apagados, _ = ItemBacklog.objects.filter(usuario=request.user, filme=filme).delete()
+        if apagados:
+            messages.success(request, "Filme removido do seu backlog.")
+        return redirect("filme-detalhe", pk=pk)
+
+
+class MeuBacklogView(LoginRequiredMixin, ListView):
+    template_name = "backlog/meu_backlog.html"
+    context_object_name = "itens"
+    paginate_by = 20
+
+    def get_queryset(self):
+        self.filtros = MeuBacklogFiltroForm(self.request.GET)
+        itens = ItemBacklog.objects.filter(usuario=self.request.user).select_related("filme")
+        if self.filtros.is_valid():
+            status = self.filtros.cleaned_data.get("status")
+            if status == "sem":
+                itens = itens.filter(status__isnull=True)
+            elif status:
+                itens = itens.filter(status=status)
+        return itens.order_by("filme__titulo", "pk")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        consulta = self.request.GET.copy()
+        consulta.pop("page", None)
+        return {**context, "filtros": self.filtros, "consulta": consulta.urlencode()}
 
 
 class FilmeNovoView(LoginRequiredMixin, UserPassesTestMixin, CreateView):

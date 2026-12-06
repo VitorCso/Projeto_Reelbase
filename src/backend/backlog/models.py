@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -70,11 +71,19 @@ class ItemBacklog(models.Model):
     filme = models.ForeignKey(Filme, on_delete=models.CASCADE, related_name="itens_backlog")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, null=True, blank=True)
     status_atualizado_em = models.DateTimeField(null=True, blank=True)
-    nota = models.PositiveSmallIntegerField(null=True, blank=True)
-    comentario = models.TextField(blank=True, default="")
+    nota = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    comentario = models.TextField(blank=True, default="", validators=[MaxLengthValidator(1000)])
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["usuario", "filme"], name="unico_backlog_por_usuario_filme")]
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "filme"], name="unico_backlog_por_usuario_filme"),
+            models.CheckConstraint(
+                condition=models.Q(nota__isnull=True) | models.Q(nota__gte=1, nota__lte=5),
+                name="nota_entre_1_e_5",
+            ),
+        ]
         ordering = ["-id"]
 
     def save(self, *args, **kwargs):

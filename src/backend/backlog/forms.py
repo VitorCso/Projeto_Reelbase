@@ -2,7 +2,7 @@ from hashlib import sha256
 
 from django import forms
 
-from .models import Categoria, Filme, TipoCategoria
+from .models import Categoria, Filme, ItemBacklog, TipoCategoria
 
 
 class CatalogoFiltroForm(forms.Form):
@@ -56,3 +56,33 @@ class FilmeForm(forms.ModelForm):
         ano = self.cleaned_data["ano_lancamento"]
         self.instance.chave_cadastro = sha256(f"{ano}:{titulo}".encode()).hexdigest()
         return super().save(commit)
+
+
+class ItemBacklogForm(forms.ModelForm):
+    status = forms.ChoiceField(
+        label="Status", required=False,
+        choices=[("", "Sem status")] + list(ItemBacklog.STATUS_CHOICES),
+    )
+    nota = forms.TypedChoiceField(
+        label="Nota", required=False, coerce=int, empty_value=None,
+        choices=[("", "Sem nota")] + [(n, f"{n} de 5") for n in range(1, 6)],
+    )
+    comentario = forms.CharField(
+        label="Comentário", required=False, max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 4, "maxlength": 1000}),
+        help_text="Até 1000 caracteres.",
+    )
+
+    class Meta:
+        model = ItemBacklog
+        fields = ("status", "nota", "comentario")
+
+    def clean_status(self):
+        return self.cleaned_data["status"] or None
+
+
+class MeuBacklogFiltroForm(forms.Form):
+    status = forms.ChoiceField(
+        label="Status", required=False,
+        choices=[("", "Todos")] + list(ItemBacklog.STATUS_CHOICES) + [("sem", "Sem status")],
+    )
