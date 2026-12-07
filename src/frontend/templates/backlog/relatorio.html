@@ -1,50 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Relatório | Reelbase{% endblock %}
 {% block content %}
-  <div class="acoes">
-    <h1>{% if proprio %}Meu relatório{% else %}Relatório de {{ titular.username }}{% endif %}</h1>
-    {% if proprio %}
-      <a class="botao" href="{% url 'relatorio-exportar' %}">Baixar CSV</a>
-    {% endif %}
-  </div>
-  {% if usuarios %}
-    <form method="get" class="acoes painel">
-      <label for="usuario">Usuário</label>
-      <select name="usuario" id="usuario">
-        {% for conta in usuarios %}
-          <option value="{{ conta.pk }}"{% if conta.pk == titular.pk %} selected{% endif %}>
-            {{ conta.username }}
-          </option>
-        {% endfor %}
-      </select>
-      <button type="submit">Ver relatório</button>
-    </form>
-  {% endif %}
-  <dl class="grade resumo">
-    {% for status, total in relatorio.totais_por_status.items %}
-      <div class="painel"><dt>{{ status }}</dt><dd>{{ total }}</dd></div>
-    {% endfor %}
-    <div class="painel"><dt>Total no backlog</dt><dd>{{ relatorio.total }}</dd></div>
-    <div class="painel"><dt>Nota média</dt><dd>{{ relatorio.nota_media|floatformat:1|default:"—" }}</dd></div>
-    <div class="painel"><dt>Comentários</dt><dd>{{ relatorio.total_comentarios }}</dd></div>
-  </dl>
-  {% for status, itens in grupos.items %}
-    {% if itens %}
-      <section class="painel grupo">
-        <h2>{{ status }}</h2>
-        <ul>
-          {% for item in itens %}
-            <li>
-              <a href="{% url 'filme-detalhe' item.filme_id %}">{{ item.filme.titulo }}</a>
-              {% if item.nota != None %}<span> · Nota {{ item.nota }}</span>{% endif %}
-              {% if item.comentario %}<p>{{ item.comentario }}</p>{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
-  {% endfor %}
-  {% if not relatorio.total %}
-    <p>O backlog está vazio. <a href="{% url 'catalogo' %}">Buscar filmes</a></p>
-  {% endif %}
+  <div class="cabecalho-secao"><div><h1>{% if proprio %}Meu relatório{% else %}Relatório de {{ titular.username }}{% endif %}</h1><p>Uma leitura rápida do que você tem acompanhado.</p></div>{% if proprio %}<a class="botao botao-secundario" href="{% url 'relatorio-exportar' %}">Baixar CSV</a>{% endif %}</div>
+  {% if usuarios %}<form method="get" class="painel acoes"><label for="usuario">Usuário</label><select name="usuario" id="usuario">{% for conta in usuarios %}<option value="{{ conta.pk }}"{% if conta.pk == titular.pk %} selected{% endif %}>{{ conta.username }}</option>{% endfor %}</select><button type="submit">Ver relatório</button></form>{% endif %}
+  <section class="painel" aria-labelledby="titulo-status"><h2 id="titulo-status">Seu panorama</h2><div class="barra-status" role="img" aria-label="Totais por status">{% for status, total in relatorio.totais_por_status.items %}<span style="--flex: {{ total|add:1 }}"></span>{% endfor %}</div><div class="legenda-status">{% for status, total in relatorio.totais_por_status.items %}<span>{{ status }}: <strong>{{ total }}</strong></span>{% endfor %}</div></section>
+  <dl class="resumo"><div class="painel resumo-total"><dt>Total no backlog</dt><dd>{{ relatorio.total }}</dd></div><div class="painel"><dt>Nota média</dt><dd>{% if relatorio.nota_media %}{{ relatorio.nota_media|floatformat:1 }}{% else %}—{% endif %}</dd></div><div class="painel"><dt>Comentários</dt><dd>{{ relatorio.total_comentarios }}</dd></div></dl>
+  {% for status, itens in grupos.items %}{% if itens %}<section class="painel grupo"><h2>{{ status }}</h2><ul>{% for item in itens %}<li><a href="{% url 'filme-detalhe' item.filme_id %}">{{ item.filme.titulo }}</a>{% if item.nota != None %}<span> · Nota {{ item.nota }}</span>{% endif %}{% if item.comentario %}<p>{{ item.comentario }}</p>{% endif %}</li>{% endfor %}</ul></section>{% endif %}{% endfor %}
+  {% if not relatorio.total %}<p class="painel">O backlog está vazio. <a href="{% url 'catalogo' %}">Buscar filmes</a></p>{% endif %}
 {% endblock %}

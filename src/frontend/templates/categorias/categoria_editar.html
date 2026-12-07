@@ -1,15 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Editar categoria | Reelbase{% endblock %}
 {% block content %}
-  <section class="painel estreito">
-    <h1>Editar "{{ categoria.nome }}"</h1>
-    <form method="post" class="campos">
-      {% csrf_token %}
-      {{ form.as_div }}
-      <div class="acoes">
-        <button type="submit">Salvar</button>
-        <a href="{% url 'categorias' %}">Cancelar</a>
-      </div>
-    </form>
-  </section>
+  <section class="painel estreito"><h1>Editar “{{ categoria.nome }}”</h1><form method="post" class="campos">{% csrf_token %}{{ form.as_div }}<div class="acoes"><button type="submit">Salvar</button><a class="botao botao-secundario" href="{% url 'categorias' %}">Cancelar</a></div></form></section>
 {% endblock %}

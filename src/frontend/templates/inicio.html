@@ -1,13 +1,32 @@
 {% extends "base.html" %}
-
+{% block title %}Reelbase — backlog de filmes{% endblock %}
 {% block content %}
-  <section class="painel abertura">
-    <h1>Seu backlog de filmes</h1>
-    <p>Encontre filmes no catálogo e acompanhe o que você já assistiu.</p>
-    {% if user.is_authenticated %}
-      <a class="botao" href="{% url 'catalogo' %}">Ver catálogo</a>
-    {% else %}
-      <a class="botao" href="{% url 'contas:cadastro' %}">Criar conta</a>
-    {% endif %}
+  <section class="abertura">
+    <div class="abertura-copy">
+      {% if user.is_authenticated %}
+        <p class="helptext-inline">Seu espaço de cinema</p>
+        <h1>Continue de onde parou.</h1>
+        <p>Organize o que você quer assistir, registre o que já viu e mantenha suas listas por perto.</p>
+        <div class="acoes botoes"><a class="botao" href="{% url 'catalogo' %}">Ver catálogo</a><a class="botao botao-secundario" href="{% url 'meu-backlog' %}">Abrir meu backlog</a></div>
+      {% else %}
+        <p class="helptext-inline">Uma sala para suas histórias</p>
+        <h1>Seu backlog de filmes.</h1>
+        <p>Encontre filmes no catálogo, acompanhe o que você já assistiu e crie suas próprias listas.</p>
+        <div class="acoes botoes"><a class="botao" href="{% url 'contas:cadastro' %}">Criar conta</a><a class="botao botao-secundario" href="{% url 'contas:entrar' %}">Entrar</a></div>
+      {% endif %}
+    </div>
+    <div>
+      {% if user.is_authenticated and continuar %}
+        <div class="cabecalho-secao"><div><h2>Quero assistir</h2><p>O próximo filme da sua sessão.</p></div></div>
+        <ul class="grade destaques">
+          {% for item in continuar %}<li class="filme"><a class="cartao-filme" href="{% url 'filme-detalhe' item.filme.pk %}">{% if item.filme.imagem_url %}<img class="poster" src="{{ item.filme.imagem_url }}" alt="Pôster de {{ item.filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ item.filme.titulo }}</span>{% endif %}<span class="titulo-filme">{{ item.filme.titulo }}</span></a></li>{% endfor %}
+        </ul>
+      {% elif filmes_destaque %}
+        <div class="cabecalho-secao"><div><h2>Em cartaz no seu catálogo</h2><p>Algumas histórias para começar.</p></div></div>
+        <ul class="grade destaques">
+          {% for filme in filmes_destaque %}<li class="filme"><a class="cartao-filme" href="{% if user.is_authenticated %}{% url 'filme-detalhe' filme.pk %}{% else %}{% url 'contas:entrar' %}?next={% url 'filme-detalhe' filme.pk %}{% endif %}">{% if filme.imagem_url %}<img class="poster" src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ filme.titulo }}</span>{% endif %}<span class="titulo-filme">{{ filme.titulo }}</span></a></li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   </section>
 {% endblock %}

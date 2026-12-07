@@ -43,6 +43,23 @@ class CatalogoView(LoginRequiredMixin, ListView):
         return {**context, "filtros": self.filtros, "consulta": consulta.urlencode()}
 
 
+class InicioView(TemplateView):
+    template_name = "inicio.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        destaques = Filme.objects.filter(poster__isnull=False).exclude(poster="").order_by("-pk")[:8]
+        context["filmes_destaque"] = destaques
+        if self.request.user.is_authenticated:
+            context["continuar"] = (
+                ItemBacklog.objects.filter(
+                    usuario=self.request.user,
+                    status=ItemBacklog.QUERO_ASSISTIR,
+                ).select_related("filme").prefetch_related("filme__generos")[:8]
+            )
+        return context
+
+
 class FilmeDetalheView(LoginRequiredMixin, DetailView):
     context_object_name = "filme"
     queryset = Filme.objects.prefetch_related("generos").annotate(

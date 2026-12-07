@@ -1,37 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Meu backlog | Reelbase{% endblock %}
 {% block content %}
-  <h1>Meu backlog</h1>
-  <form method="get" class="painel acoes">
-    {{ filtros.as_div }}
-    <button type="submit">Filtrar</button>
-    <a href="{% url 'meu-backlog' %}">Limpar</a>
-  </form>
-  <p>{{ paginator.count }} filme{{ paginator.count|pluralize }}</p>
-  <ul class="grade">
-    {% for item in itens %}
-      <li class="painel filme">
-        {% if item.filme.imagem_url %}
-          <img src="{{ item.filme.imagem_url }}" alt="Pôster de {{ item.filme.titulo }}" loading="lazy">
-        {% endif %}
-        <h2><a href="{% url 'filme-detalhe' item.filme.pk %}">{{ item.filme.titulo }}</a></h2>
-        <p>{{ item.status|default:"Sem status" }}</p>
-        <p>Sua nota {% if item.nota %}{{ item.nota }} de 5{% else %}—{% endif %}</p>
-        {% if item.comentario %}<p>{{ item.comentario|truncatechars:120 }}</p>{% endif %}
-      </li>
-    {% empty %}
-      <li>Nenhum filme aqui ainda. Use o <a href="{% url 'catalogo' %}">catálogo</a> para adicionar.</li>
-    {% endfor %}
-  </ul>
-  {% if is_paginated %}
-    <nav class="paginacao" aria-label="Paginação do backlog">
-      {% if page_obj.has_previous %}
-        <a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
-      {% endif %}
-      <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
-      {% if page_obj.has_next %}
-        <a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>
-      {% endif %}
-    </nav>
-  {% endif %}
+  <div class="cabecalho-secao"><div><h1>Meu backlog</h1><p>Seus filmes, organizados pela próxima escolha.</p></div></div>
+  <form method="get" class="painel acoes filtros-backlog">{{ filtros.as_div }}<button type="submit">Filtrar</button><a class="link-discreto" href="{% url 'meu-backlog' %}">Limpar</a></form>
+  <p class="resultado-count">{{ paginator.count }} filme{{ paginator.count|pluralize }}</p>
+  <ul class="grade">{% for item in itens %}<li class="filme"><a class="cartao-filme" href="{% url 'filme-detalhe' item.filme.pk %}">{% if item.filme.imagem_url %}<img class="poster" src="{{ item.filme.imagem_url }}" alt="Pôster de {{ item.filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ item.filme.titulo }}</span>{% endif %}<span class="titulo-filme">{{ item.filme.titulo }}</span><span class="meta-filme">{{ item.status|default:"Sem status" }}</span><span class="meta-filme">Sua nota {% if item.nota %}{{ item.nota }} de 5{% else %}—{% endif %}</span></a></li>{% empty %}<li class="painel">Nenhum filme aqui ainda. Use o <a href="{% url 'catalogo' %}">catálogo</a> para adicionar.</li>{% endfor %}</ul>
+  {% if is_paginated %}<nav class="paginacao" aria-label="Paginação do backlog">{% if page_obj.has_previous %}<a class="botao botao-secundario" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="botao botao-secundario" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
 {% endblock %}

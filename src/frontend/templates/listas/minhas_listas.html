@@ -1,22 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Minhas listas | Reelbase{% endblock %}
 {% block content %}
-  <h1>Minhas listas</h1>
-  <form method="post" class="painel campos">
-    {% csrf_token %}
-    <h2>Nova lista</h2>
-    {{ form.as_div }}
-    <div class="acoes"><button type="submit">Criar lista</button></div>
-  </form>
-  <ul class="grade">
-    {% for lista in listas %}
-      <li class="painel">
-        <h2><a href="{% url 'lista-detalhe' lista.pk %}">{{ lista.nome }}</a></h2>
-        {% if lista.descricao %}<p>{{ lista.descricao }}</p>{% endif %}
-        <p>{{ lista.filmes.all|length }} filme{{ lista.filmes.all|length|pluralize }}</p>
-      </li>
-    {% empty %}
-      <li>Você ainda não criou nenhuma lista.</li>
-    {% endfor %}
-  </ul>
+  <div class="cabecalho-secao"><div><h1>Minhas listas</h1><p>Coleções para os filmes que você quer manter juntos.</p></div></div>
+  <form method="post" class="painel estreito campos"><h2>Criar uma lista</h2>{% csrf_token %}{{ form.as_div }}<div class="acoes"><button type="submit">Criar lista</button></div></form>
+  <ul class="grade lista-filmes">{% for lista in listas %}<li class="painel"><h2><a href="{% url 'lista-detalhe' lista.pk %}">{{ lista.nome }}</a></h2>{% if lista.descricao %}<p class="meta-filme">{{ lista.descricao }}</p>{% endif %}<p class="meta-filme">{{ lista.filmes.all|length }} filme{{ lista.filmes.all|length|pluralize }}</p></li>{% empty %}<li class="painel">Você ainda não criou nenhuma lista.</li>{% endfor %}</ul>
 {% endblock %}
