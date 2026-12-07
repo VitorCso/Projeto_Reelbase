@@ -16,7 +16,7 @@
         {% if filme.generos.all %}<span class="meta-filme">{% for genero in filme.generos.all %}{{ genero.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
         {% if filme.nota_media %}<span class="meta-filme nota" aria-label="Nota média {{ filme.nota_media|floatformat:1 }}">★ {{ filme.nota_media|floatformat:1 }}</span>{% else %}<span class="meta-filme nota-sem">sem avaliações</span>{% endif %}
       </a></li>
-    {% empty %}<li class="painel">Nenhum filme encontrado. Tente outro título ou ajuste os filtros.</li>{% endfor %}
+    {% empty %}<li class="painel estado-vazio">{% if consulta %}<strong>Nenhum filme encontrado.</strong><span>Tente outro título ou ajuste os filtros.</span><span class="acoes"><a class="botao botao-secundario" href="{% url 'catalogo' %}">Limpar filtros</a><a class="botao" href="{% url 'descobrir' %}">Descobrir filmes</a></span>{% else %}<strong>O catálogo está vazio.</strong><span>Comece trazendo um título para a sua parede de filmes.</span><span class="acoes">{% if perms.backlog.add_filme %}<a class="botao" href="{% url 'filme-novo' %}">Adicionar ao catálogo</a>{% endif %}<a class="botao botao-secundario" href="{% url 'descobrir' %}">Descobrir filmes</a></span>{% endif %}</li>{% endfor %}
   </ul>
   {% if is_paginated %}<nav class="paginacao" aria-label="Paginação do catálogo">
     {% if page_obj.has_previous %}<a class="botao botao-secundario" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
