@@ -256,17 +256,36 @@ input[type="file"]::file-selector-button { margin-right: .6rem; padding: .45rem 
 .check-list li label, .radio-list li label, .check-list > div label { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .55rem .7rem; color: var(--texto-2); background: var(--controle); border: 1px solid var(--linha); border-radius: 6px; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease; }
 .check-list label:hover, .radio-list label:hover { color: var(--texto); border-color: var(--linha-campo); }
 .check-list input, .radio-list input { width: auto; accent-color: var(--projetor); }
-.status-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
-.status-list > div label { justify-content: center; height: 100%; text-align: center; }
-.status-list > div:has(input:checked) label { color: var(--texto); border-color: var(--projetor); background: rgba(232, 182, 84, .12); }
-.status-list > div:has(input:focus-visible) label, .nota-list > div:has(input:focus-visible) label { outline: 2px solid var(--projetor); outline-offset: 2px; }
-.nota-list { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: .2rem; }
-.nota-list > div label { padding: .25rem; border: 0; background: transparent; color: var(--texto-3); font-size: 1.5rem; line-height: 1; }
-.nota-list > div label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-.nota-list > div:has(input:checked) label, .nota-list > div:has(input:checked) ~ div label, .nota-list > div label:hover { color: var(--projetor); }
+/* Formulário do backlog: status em botões segmentados e nota em estrelas */
+.so-leitor { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.status-list input, .nota-list input, .nota-limpar input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.status-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+.status-list > div label { display: flex; align-items: center; justify-content: center; gap: .45rem; height: 100%; min-height: 2.75rem; margin: 0; padding: .5rem .6rem; color: var(--texto-2); font-size: .92rem; font-weight: 600; line-height: 1.2; text-align: center; background: var(--controle); border: 1px solid var(--linha); border-radius: 6px; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease; }
+.status-list > div label::before { flex: none; width: .55rem; height: .55rem; border-radius: 50%; content: ""; background: var(--texto-3); }
+.status-list > div:nth-child(1) label::before { background: transparent; border: 1px solid var(--texto-3); }
+.status-list > div:nth-child(2) label::before { background: var(--quero); }
+.status-list > div:nth-child(3) label::before { background: var(--assistido); }
+.status-list > div:nth-child(4) label::before { background: var(--abandonado); }
+.status-list > div label:hover { color: var(--texto); border-color: var(--linha-campo); }
+.status-list > div:has(input:checked) label { color: var(--texto); border-color: var(--texto-2); background: var(--poltrona); }
 .status-list > div:nth-child(2):has(input:checked) label { border-color: var(--quero); background: rgba(121, 174, 226, .14); }
 .status-list > div:nth-child(3):has(input:checked) label { border-color: var(--assistido); background: rgba(132, 199, 154, .14); }
 .status-list > div:nth-child(4):has(input:checked) label { border-color: var(--abandonado); background: rgba(219, 143, 133, .14); }
+.status-list > div:has(input:focus-visible) label, .nota-list > div:has(input:focus-visible) label, .nota-limpar:has(input:focus-visible) { outline: 2px solid var(--projetor); outline-offset: 2px; }
+.nota-escolha { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.nota-list { display: inline-flex; flex-direction: row-reverse; gap: .1rem; }
+.nota-list > div label { display: block; margin: 0; padding: .1rem .12rem; color: var(--texto-3); font-size: 2rem; line-height: 1; background: transparent; border: 0; border-radius: 4px; cursor: pointer; transition: color 120ms ease, transform 120ms ease; }
+.nota-list > div:has(input:checked) label, .nota-list > div:has(input:checked) ~ div label { color: var(--projetor); }
+.nota-list > div:hover label, .nota-list > div:hover ~ div label { color: var(--projetor-forte); }
+.nota-list > div label:active { transform: scale(.9); }
+.nota-limpar { display: inline-flex; align-items: center; margin: 0; padding: .3rem .7rem; color: var(--texto-2); font-size: .85rem; font-weight: 500; border: 1px solid var(--linha); border-radius: 999px; cursor: pointer; transition: border-color 160ms ease, color 160ms ease; }
+.nota-limpar:hover { color: var(--texto); border-color: var(--linha-campo); }
+.nota-limpar:has(input:checked) { color: var(--texto); background: var(--poltrona); border-color: var(--linha-campo); }
+.nota-legenda { color: var(--texto-2); font-size: .9rem; }
+.acoes-secundarias { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0; color: var(--texto-2); font-size: .92rem; }
+@media (max-width: 560px) {
+  .status-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* Login e cadastro ------------------------------------------------------ */
 .conta-form { position: relative; max-width: 27rem; margin-top: clamp(0rem, 4vh, 2.5rem); padding: 2rem; overflow: hidden; background: linear-gradient(180deg, rgba(90, 29, 49, .28), rgba(22, 27, 36, 0) 9rem), var(--sala); border-color: #3d2c38; box-shadow: var(--sombra); }
@@ -414,3 +433,31 @@ html:not(.js) .filtros-toggle { display: none; }
 
 /* Páginas de erro (404 e 500) */
 .estado-vazio h1 { margin: 0; font-size: inherit; line-height: inherit; }
+
+/* Minhas listas: miniaturas dos pôsteres */
+.lista-capas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 0 0 .55rem; padding: 0; list-style: none; }
+.lista-capas .poster, .lista-capas .poster-sem-imagem { border-radius: 4px; box-shadow: none; }
+.lista-capas .poster-sem-imagem { padding: 0; color: var(--texto-3); font-size: 1.35rem; line-height: 1; overflow: hidden; }
+.lista-capa-vazia { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 4 / 1.5; color: var(--texto-3); font-size: .85rem; border: 1px dashed var(--linha); border-radius: 4px; }
+
+/* Rodapé */
+body { display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
+.rodape { margin-top: 2rem; padding: 1.75rem 0 2rem; color: var(--texto-2); font-size: .88rem; background: rgba(13, 16, 21, .6); border-top: 1px solid var(--linha); }
+.rodape-conteudo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75rem 2rem; }
+.rodape p { margin: 0; }
+.rodape .marca { display: inline-block; font-size: 1.15rem; }
+.rodape-descricao { margin-top: .35rem !important; max-width: 38rem; }
+.rodape nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+.rodape nav a { color: var(--texto-2); }
+.rodape nav a:hover { color: var(--projetor-forte); }
+.rodape-tmdb { grid-column: 1 / -1; max-width: none; padding-top: .85rem; color: var(--texto-3); font-size: .8rem; border-top: 1px solid var(--linha); }
+.rodape-tmdb a { color: var(--texto-2); }
+@media (max-width: 560px) {
+  .rodape-conteudo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Espaçamento do painel do backlog na página do filme */
+.backlog-panel > h2 { margin-bottom: .9rem; }
+.backlog-panel .acoes-secundarias { margin-top: .9rem; }
+.backlog-panel > form.acoes { margin-top: .9rem; }

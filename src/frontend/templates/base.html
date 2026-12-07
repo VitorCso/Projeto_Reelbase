@@ -72,6 +72,19 @@
     </div>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="rodape">
+    <div class="largura rodape-conteudo">
+      <div>
+        <span class="marca">Reelbase</span>
+        <p class="rodape-descricao">Backlog pessoal de filmes. Trabalho prático de Desenvolvimento Web, UniCEUB, 2026, por Vítor Camargo, Luís Eduardo e Raphael Salvini.</p>
+      </div>
+      <nav aria-label="Links do projeto">
+        <a href="{% url 'api-docs' %}">API</a>
+        <a href="https://github.com/VitorCso/Projeto_Reelbase" rel="noopener">Repositório</a>
+      </nav>
+      <p class="rodape-tmdb">Dados e pôsteres de filmes fornecidos pelo <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a>. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p>
+    </div>
+  </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
 </body>
 </html>
