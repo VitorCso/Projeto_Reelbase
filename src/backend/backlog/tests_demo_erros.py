@@ -26,6 +26,14 @@ class PopularDemoTests(TestCase):
         )
         self.assertEqual(contagens, (20, 10, 13, 2))
 
+    def test_filmes_tem_a_chave_do_cadastro_manual(self):
+        from .descobrir import chave_cadastro
+
+        self.rodar()
+        matrix = Filme.objects.get(titulo="Matrix")
+        self.assertEqual(matrix.chave_cadastro, chave_cadastro("Matrix", 1999))
+        self.assertFalse(Filme.objects.filter(chave_cadastro__isnull=True).exists())
+
     def test_contas_e_permissoes(self):
         self.rodar()
         usuarios = get_user_model().objects
