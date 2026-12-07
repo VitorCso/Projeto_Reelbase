@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework.authtoken",
+    "drf_spectacular",
     "contas",
     "backlog",
 ]
@@ -119,6 +121,50 @@ MEDIA_ROOT = media_root
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.getenv("API_LIMITE_ANONIMO", "60/min"),
+        "user": os.getenv("API_LIMITE_USUARIO", "600/min"),
+    },
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Reelbase API",
+    "VERSION": "1.0.0",
+    "DESCRIPTION": (
+        "API REST do Reelbase, backlog pessoal de filmes.\n\n"
+        "**Rotas públicas:** catálogo de filmes e gêneros (`/api/v1/filmes/`, `/api/v1/generos/`).\n\n"
+        "**Rotas autenticadas:** backlog, listas e relatório do próprio usuário. Obtenha um token em "
+        "`POST /api/v1/token/` e envie `Authorization: Token <token>` (botão *Authorize*). "
+        "A sessão do navegador também é aceita.\n\n"
+        "**Limites:** 60 requisições por minuto sem login e 600 por minuto por usuário autenticado; "
+        "acima disso a API devolve 429.\n\n"
+        "**Erros:** respostas JSON com `detail` ou com a lista de erros por campo. "
+        "Datas em ISO 8601 no fuso America/Sao_Paulo."
+    ),
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "PREPROCESSING_HOOKS": ["backlog.openapi.somente_v1"],
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SERVERS": [
+        {"url": "https://projetoreelbase-production.up.railway.app", "description": "Produção (Railway)"},
+        {"url": "http://127.0.0.1:8000", "description": "Ambiente local"},
+    ],
+    "TAGS": [
+        {"name": "Autenticação", "description": "Obtenção do token de acesso."},
+        {"name": "Catálogo", "description": "Filmes e gêneros. Rotas públicas."},
+        {"name": "Backlog", "description": "Status, nota e comentário de cada filme do usuário."},
+        {"name": "Listas", "description": "Listas pessoais de filmes."},
+        {"name": "Relatório", "description": "Indicadores do backlog em JSON ou CSV."},
+    ],
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": True, "displayRequestDuration": True},
 }

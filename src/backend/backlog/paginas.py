@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 
+from .consultas import filtrar_catalogo
 from .forms import AdicionarAListasForm, CatalogoFiltroForm, FilmeForm, ItemBacklogForm, MeuBacklogFiltroForm
 from .models import Filme, ItemBacklog
 from .reports import get_report_data
@@ -22,19 +23,7 @@ class CatalogoView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         self.filtros = CatalogoFiltroForm(self.request.GET)
         self.filtros.is_valid()
-        dados = self.filtros.cleaned_data
-        filmes = Filme.objects.prefetch_related("generos").annotate(
-            nota_media=Avg("itens_backlog__nota")
-        )
-        if dados.get("q"):
-            filmes = filmes.filter(titulo__icontains=dados["q"])
-        if dados.get("genero"):
-            filmes = filmes.filter(generos=dados["genero"])
-        if dados.get("ano"):
-            filmes = filmes.filter(ano_lancamento=dados["ano"])
-        if dados.get("avaliacao") is not None:
-            filmes = filmes.filter(nota_media__gte=dados["avaliacao"])
-        return filmes.order_by("titulo", "pk")
+        return filtrar_catalogo(self.filtros.cleaned_data)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
