@@ -37,7 +37,8 @@ class InicioView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        destaques = Filme.objects.filter(poster__isnull=False).exclude(poster="").order_by("-pk")[:8]
+        # Filmes com pôster enviado ou vindo do TMDB.
+        destaques = Filme.objects.exclude(poster="", poster_tmdb="").order_by("-pk")[:8]
         context["filmes_destaque"] = destaques
         if self.request.user.is_authenticated:
             context["continuar"] = (

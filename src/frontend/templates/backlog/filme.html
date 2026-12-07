@@ -17,12 +17,12 @@
     <form method="post" action="{% url 'filme-backlog-salvar' filme.pk %}" class="campos">
       {% csrf_token %}
       {{ form.non_field_errors }}
-      <fieldset><legend>{{ form.status.label }}</legend>{{ form.status.errors }}<div class="radio-list status-list">{{ form.status }}</div></fieldset>
-      <fieldset><legend>{{ form.nota.label }}</legend>{{ form.nota.errors }}<div class="radio-list nota-list">{{ form.nota }}</div></fieldset>
+      <fieldset><legend>{{ form.status.label }}</legend>{{ form.status.errors }}<div class="status-list">{% for opcao in form.status %}<div><label for="{{ opcao.id_for_label }}">{{ opcao.tag }}<span>{{ opcao.choice_label }}</span></label></div>{% endfor %}</div></fieldset>
+      <fieldset><legend>Sua nota</legend>{{ form.nota.errors }}<div class="nota-escolha"><div class="nota-list">{% for opcao in form.nota reversed %}{% if opcao.data.value %}<div><label for="{{ opcao.id_for_label }}" title="{{ opcao.choice_label }}">{{ opcao.tag }}<span aria-hidden="true">★</span><span class="so-leitor">{{ opcao.choice_label }}</span></label></div>{% endif %}{% endfor %}</div>{% for opcao in form.nota %}{% if not opcao.data.value %}<label class="nota-limpar" for="{{ opcao.id_for_label }}">{{ opcao.tag }}{{ opcao.choice_label }}</label>{% endif %}{% endfor %}</div></fieldset>
       <div><label for="{{ form.comentario.id_for_label }}">{{ form.comentario.label }}</label>{{ form.comentario }}{{ form.comentario.errors }}{% if form.comentario.help_text %}<span class="helptext">{{ form.comentario.help_text }}</span>{% endif %}</div>
       <div class="acoes"><button type="submit">{% if item %}Salvar alterações{% else %}Adicionar ao backlog{% endif %}</button></div>
     </form>
-    {% if item.nota or item.comentario %}<p class="acoes">
+    {% if item.nota or item.comentario %}<p class="acoes-secundarias">
       {% if item.nota %}<span>Sua nota: <strong>{{ item.nota }} de 5</strong></span><a href="{% url 'filme-nota-remover' filme.pk %}">Remover nota</a>{% endif %}
       {% if item.comentario %}<a href="{% url 'filme-comentario-remover' filme.pk %}">Excluir comentário</a>{% endif %}
     </p>{% endif %}
