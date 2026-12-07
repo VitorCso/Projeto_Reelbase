@@ -4,7 +4,7 @@
 **Responsável:** Vítor Camargo da Silva Oliveira (Arquiteto / Tech Lead)  
 **Base no código:** commit `c229d23` da `main` (com o deploy na Railway)
 
-O Reelbase é feito **inteiramente em Django**, com o **front-end e o back-end separados em pastas** dentro do mesmo projeto. O front-end fica em `src/frontend/` (templates HTML e CSS) e o back-end em `src/backend/` (configuração, apps, regras de negócio e API REST). Os dois rodam juntos, num único processo e num único deploy na **Railway**, com banco **MySQL 8.4 LTS** em produção. Localmente, cada integrante usa SQLite.
+O Reelbase é feito **inteiramente em Django**, com o **front-end e o back-end separados em pastas** dentro do mesmo projeto. O front-end fica em `src/frontend/` (templates HTML e CSS) e o back-end em `src/backend/` (configuração, apps, regras de negócio e API REST). Os dois rodam juntos, num único processo e num único deploy na **Railway**, com banco **MySQL em produção**. Localmente, cada integrante usa SQLite. A versão efetiva do MySQL no Railway ainda precisa ser confirmada com `SELECT VERSION()`.
 
 Neste documento, **implementado** indica algo que já existe no repositório e **planejado** indica algo previsto para a Fase 2.
 
@@ -39,7 +39,7 @@ Fonte editável: [`diagrama-componentes.drawio`](diagrama-componentes.drawio) ·
 
 | Componente | Responsabilidade | Situação |
 | --- | --- | --- |
-| Banco de dados | SQLite local / MySQL 8.4 LTS em produção; guarda usuários, catálogo, backlog e listas | Implementado (o `settings.py` escolhe pela variável `DB_ENGINE`) |
+| Banco de dados | SQLite local / MySQL em produção; guarda usuários, catálogo, backlog e listas | Implementado (o `settings.py` escolhe pela variável `DB_ENGINE`); versão Railway a confirmar |
 | Pôsteres enviados | Imagens dos filmes, na pasta indicada por `MEDIA_ROOT` | Implementado |
 | TMDB API v3 | Fonte dos dados de filmes (título, ano, sinopse, pôster) | Planejado |
 
@@ -69,7 +69,7 @@ Fonte editável: [`diagrama-componentes.drawio`](diagrama-componentes.drawio) ·
 | Ambiente | Como roda | Banco | Quem vê os dados |
 | --- | --- | --- | --- |
 | Desenvolvimento (PC de cada integrante) | `python src/backend/manage.py runserver` | SQLite (`src/db.sqlite3`) ou MySQL local | Só quem está naquele PC |
-| Produção | Contêiner Docker na Railway | MySQL 8.4 LTS da Railway | Todos os usuários da aplicação publicada |
+| Produção | Contêiner Docker na Railway | MySQL da Railway, versão a confirmar | Todos os usuários da aplicação publicada |
 
 O arquivo `db.sqlite3` e a pasta `media/` estão fora do Git.
 
@@ -137,12 +137,12 @@ Fonte editável: [`diagrama-implantacao.drawio`](diagrama-implantacao.drawio) ·
 | HTTPS da Railway | Domínio público com certificado; o Django lê `RAILWAY_PUBLIC_DOMAIN` e o acrescenta a `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS` |
 | Serviço web | Contêiner com Gunicorn + Django, servindo as páginas do front-end, a API e o admin |
 | WhiteNoise | Entrega os arquivos estáticos (CSS e admin) quando `DEBUG` está desligado |
-| MySQL 8.4 LTS | Serviço de banco no mesmo projeto Railway, ligado ao serviço web pelas variáveis `DB_` |
+| MySQL (versão a confirmar) | Serviço de banco no mesmo projeto Railway, ligado ao serviço web pelas variáveis `DB_` |
 | Volume para pôsteres | A confirmar: sem um volume apontado por `MEDIA_ROOT`, os pôsteres enviados se perdem a cada novo deploy |
 
 **Segurança em produção (já no `settings.py`):** na Railway o `DEBUG` fica desligado por padrão, a `SECRET_KEY` é obrigatória, todo acesso é redirecionado para HTTPS, os cookies de sessão e CSRF só trafegam por HTTPS e o HSTS está ativo.
 
-**Variáveis do serviço web:** `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DB_ENGINE=mysql`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` e `MEDIA_ROOT`. Quando a integração estiver pronta, entra também o `TMDB_READ_ACCESS_TOKEN`.
+**Variáveis do serviço web:** `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DB_ENGINE=mysql`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `MEDIA_ROOT` e `TMDB_READ_ACCESS_TOKEN`.
 
 **Plano e custo:** o plano gratuito da Railway dá US$ 1 de uso por mês e coloca os serviços para dormir quando ficam ociosos; o plano Hobby custa US$ 5 por mês, com US$ 5 de uso incluídos, e mantém o serviço sempre ligado. Para a apresentação, o grupo precisa decidir entre o Hobby ou acessar a aplicação alguns minutos antes.
 
@@ -154,7 +154,7 @@ Fonte editável: [`diagrama-implantacao.drawio`](diagrama-implantacao.drawio) ·
 | --- | --- | --- | --- |
 | DA-1 | Front-end (`src/frontend/`) e back-end (`src/backend/`) separados em pastas, no mesmo projeto Django | Separa as responsabilidades (telas com o Raphael, regras e banco com o Luís) sem criar um segundo projeto; mantém um só deploy e o login por sessão | Front-end separado em React na Netlify: descartado, porque traria CORS, tokens JWT e dois deploys |
 | DA-2 | Login por e-mail com a sessão do Django | As páginas e o back-end estão no mesmo domínio, então a sessão funciona sem configuração extra; o e-mail é único (UC01) | Token JWT: necessário só se o front-end ficasse em outro domínio |
-| DA-3 | MySQL 8.4 LTS em produção e SQLite no desenvolvimento | O MySQL é o banco definido na Fase 1 e o grupo já testou o projeto com a 8.4, a versão de suporte longo atual: o MySQL 8.0 chegou ao fim do suporte em abril de 2026, e o Django 5.2 aceita MySQL 8.0.11 ou mais novo | PostgreSQL: descartado para manter a coerência com o DER e com o que já foi testado |
+| DA-3 | MySQL em produção e SQLite no desenvolvimento | MySQL é o banco definido na Fase 1; o alvo 8.4 LTS foi usado em testes do grupo, mas a versão efetiva do serviço Railway ainda deve ser confirmada com `SELECT VERSION()` | PostgreSQL: descartado para manter a coerência com o DER e com o que já foi testado |
 | DA-4 | O TMDB é chamado só pelo back-end | Protege o token e permite tratar falhas e limites num único lugar | Chamar o TMDB pelo navegador (expõe o token) |
 | DA-5 | Filme do TMDB copiado para o banco, identificado pelo `tmdb_id` | O backlog e o relatório continuam funcionando sem o TMDB; o `tmdb_id` único evita duplicatas | Consultar o TMDB a cada exibição |
 | DA-6 | Deploy na Railway com Dockerfile | Roda Django e MySQL no mesmo projeto, faz deploy a partir do GitHub e dá HTTPS; o Dockerfile deixa o ambiente igual em qualquer máquina | Netlify (não roda Django) e Render (o banco gratuito é PostgreSQL e expira em 30 dias) |
@@ -184,8 +184,8 @@ Fonte editável: [`diagrama-implantacao.drawio`](diagrama-implantacao.drawio) ·
 
 **Artefatos que precisam acompanhar o código:**
 
-- [ ] README, seção 4 (MySQL 8.0 para 8.4 LTS), seção 6 (pastas `src/frontend/` e `src/backend/`, `Dockerfile`, `requirements-railway.txt`) e seção 8 (o `manage.py` agora fica em `src/backend/`).
-- [ ] `der.pdf` e modelo lógico: trocar "MySQL 8.0" por "MySQL 8.4 LTS".
+- [x] README, seções 4, 6 e 8 atualizadas para as pastas `src/frontend/` e `src/backend/`, `Dockerfile`, `requirements-railway.txt` e o `manage.py` em `src/backend/`.
+- [ ] Confirmar a versão efetiva do MySQL no Railway com `SELECT VERSION()` e registrar o resultado no README/DER.
 - [ ] Implementar o módulo `tmdb` e a busca.
 
 ---

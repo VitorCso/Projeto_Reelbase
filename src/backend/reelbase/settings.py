@@ -112,7 +112,10 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [FRONTEND_DIR / "static"]
 STATIC_ROOT = PROJECT_DIR / "staticfiles"
 MEDIA_URL = "/media/"
-MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", PROJECT_DIR / "media"))
+media_root = Path(os.getenv("MEDIA_ROOT", str(PROJECT_DIR / "media")))
+if not media_root.is_absolute():
+    media_root = (PROJECT_DIR / media_root).resolve()
+MEDIA_ROOT = media_root
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
