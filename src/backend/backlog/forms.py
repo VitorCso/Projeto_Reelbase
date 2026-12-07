@@ -40,7 +40,10 @@ class FilmeForm(forms.ModelForm):
         model = Filme
         fields = ("titulo", "ano_lancamento", "sinopse", "duracao", "generos", "poster")
         labels = {"titulo": "Título", "generos": "Gêneros"}
-        widgets = {"sinopse": forms.Textarea(attrs={"rows": 4})}
+        widgets = {
+            "sinopse": forms.Textarea(attrs={"rows": 4}),
+            "generos": forms.CheckboxSelectMultiple,
+        }
 
     def clean(self):
         dados = super().clean()
@@ -62,10 +65,12 @@ class ItemBacklogForm(forms.ModelForm):
     status = forms.ChoiceField(
         label="Status", required=False,
         choices=[("", "Sem status")] + list(ItemBacklog.STATUS_CHOICES),
+        widget=forms.RadioSelect,
     )
     nota = forms.TypedChoiceField(
         label="Nota", required=False, coerce=int, empty_value=None,
         choices=[("", "Sem nota")] + [(n, f"{n} de 5") for n in range(1, 6)],
+        widget=forms.RadioSelect,
     )
     comentario = forms.CharField(
         label="Comentário", required=False, max_length=1000,

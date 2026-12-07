@@ -1,13 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Entrar | Reelbase{% endblock %}
 {% block content %}
-  <section class="painel estreito">
-    <h1>Entrar</h1>
-    <form method="post" class="campos">
-      {% csrf_token %}
-      {{ form.as_div }}
-      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <button type="submit">Entrar</button>
-    </form>
-  </section>
+  <section class="painel estreito conta-form"><h1>Entrar</h1><p class="conta-sub">Volte para a sua sala de projeção.</p><form method="post" class="campos">{% csrf_token %}{{ form.as_div }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit">Entrar</button></form><p class="helptext">Ainda não tem conta? <a href="{% url 'contas:cadastro' %}">Criar conta</a></p></section>
 {% endblock %}

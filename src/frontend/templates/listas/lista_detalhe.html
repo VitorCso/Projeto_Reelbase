@@ -1,24 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ lista.nome }} | Reelbase{% endblock %}
 {% block content %}
-  <a href="{% url 'minhas-listas' %}">Voltar às listas</a>
-  <div class="acoes">
-    <h1>{{ lista.nome }}</h1>
-    <a class="botao" href="{% url 'lista-excluir' lista.pk %}">Excluir lista</a>
-  </div>
-  {% if lista.descricao %}<p>{{ lista.descricao }}</p>{% endif %}
-  <ul class="grade">
-    {% for filme in lista.filmes.all %}
-      <li class="painel filme">
-        {% if filme.imagem_url %}
-          <img src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
-        {% endif %}
-        <h2><a href="{% url 'filme-detalhe' filme.pk %}">{{ filme.titulo }}</a></h2>
-        {% if filme.ano_lancamento %}<p>{{ filme.ano_lancamento }}</p>{% endif %}
-        <a href="{% url 'lista-remover-filme' lista.pk filme.pk %}">Remover da lista</a>
-      </li>
-    {% empty %}
-      <li>Esta lista está vazia. Abra um filme no <a href="{% url 'catalogo' %}">catálogo</a> para adicionar.</li>
-    {% endfor %}
-  </ul>
+  <p><a class="link-discreto" href="{% url 'minhas-listas' %}">Voltar às listas</a></p>
+  <div class="cabecalho-secao"><div><h1>{{ lista.nome }}</h1>{% if lista.descricao %}<p>{{ lista.descricao }}</p>{% endif %}</div><a class="botao botao-secundario" href="{% url 'lista-excluir' lista.pk %}">Excluir lista</a></div>
+  <ul class="grade">{% for filme in lista.filmes.all %}<li class="filme"><a class="cartao-filme" href="{% url 'filme-detalhe' filme.pk %}">{% if filme.imagem_url %}<img class="poster" src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ filme.titulo }}</span>{% endif %}<span class="titulo-filme">{{ filme.titulo }}</span><span class="meta-filme">{% if filme.ano_lancamento %}{{ filme.ano_lancamento }}{% endif %}</span></a><a class="link-discreto" href="{% url 'lista-remover-filme' lista.pk filme.pk %}">Remover da lista</a></li>{% empty %}<li class="painel">Esta lista está vazia. Abra um filme no <a href="{% url 'catalogo' %}">catálogo</a> para adicionar.</li>{% endfor %}</ul>
 {% endblock %}

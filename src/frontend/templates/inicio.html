@@ -1,13 +1,24 @@
 {% extends "base.html" %}
-
+{% block title %}Reelbase — backlog de filmes{% endblock %}
 {% block content %}
-  <section class="painel abertura">
-    <h1>Seu backlog de filmes</h1>
-    <p>Encontre filmes no catálogo e acompanhe o que você já assistiu.</p>
-    {% if user.is_authenticated %}
-      <a class="botao" href="{% url 'catalogo' %}">Ver catálogo</a>
-    {% else %}
-      <a class="botao" href="{% url 'contas:cadastro' %}">Criar conta</a>
-    {% endif %}
+  <section class="abertura{% if not continuar and not filmes_destaque %} abertura-sem-cartazes{% endif %}">
+    <div class="abertura-copy hero-entrada">
+      {% if user.is_authenticated %}
+        <p class="kicker">Seu espaço de cinema</p>
+        <h1>Continue de onde parou.</h1>
+        <p>Organize o que você quer assistir, registre o que já viu e mantenha suas listas por perto.</p>
+        <div class="acoes botoes"><a class="botao" href="{% url 'catalogo' %}">Ver catálogo</a><a class="botao botao-secundario" href="{% url 'meu-backlog' %}">Abrir meu backlog</a></div>
+      {% else %}
+        <p class="kicker">Uma sala para suas histórias</p>
+        <h1>Seu backlog de filmes.</h1>
+        <p>Encontre filmes no catálogo, acompanhe o que você já assistiu e crie suas próprias listas.</p>
+        <div class="acoes botoes"><a class="botao" href="{% url 'contas:cadastro' %}">Criar conta</a><a class="botao botao-secundario" href="{% url 'contas:entrar' %}">Entrar</a></div>
+      {% endif %}
+    </div>
   </section>
+  {% if continuar or filmes_destaque %}<section class="home-colecao"><div class="cabecalho-secao"><div>{% if user.is_authenticated and continuar %}<h2>Quero assistir</h2><p>O próximo filme da sua sessão.</p>{% else %}<h2>Em cartaz no seu catálogo</h2><p>Algumas histórias para começar.</p>{% endif %}</div></div>
+    <ul class="grade destaques animada">
+      {% if user.is_authenticated and continuar %}{% for item in continuar %}<li class="filme" style="--i: {{ forloop.counter0 }}"><a class="cartao-filme" href="{% url 'filme-detalhe' item.filme.pk %}">{% if item.filme.imagem_url %}<img class="poster" src="{{ item.filme.imagem_url }}" alt="Pôster de {{ item.filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ item.filme.titulo }}</span>{% endif %}<span class="titulo-filme">{{ item.filme.titulo }}</span></a></li>{% endfor %}{% else %}{% for filme in filmes_destaque %}<li class="filme" style="--i: {{ forloop.counter0 }}"><a class="cartao-filme" href="{% if user.is_authenticated %}{% url 'filme-detalhe' filme.pk %}{% else %}{% url 'contas:entrar' %}?next={% url 'filme-detalhe' filme.pk %}{% endif %}">{% if filme.imagem_url %}<img class="poster" src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ filme.titulo }}</span>{% endif %}<span class="titulo-filme">{{ filme.titulo }}</span></a></li>{% endfor %}{% endif %}
+    </ul>
+  </section>{% endif %}
 {% endblock %}

@@ -1,42 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Catálogo | Reelbase{% endblock %}
 {% block content %}
-  <h1>Catálogo de filmes</h1>
-  <form method="get" class="painel filtros">
+  {% firstof request.GET.q request.GET.genero request.GET.ano request.GET.avaliacao "" as filtro_ativo %}
+  <div class="cabecalho-secao"><div><h1>Catálogo</h1><p>Uma parede de histórias para sua próxima sessão.</p></div><span class="contador">{{ paginator.count }} resultado{{ paginator.count|pluralize }}</span></div>
+  <div class="filtros-toggle"><button type="button" data-bs-toggle="collapse" data-bs-target="#catalogoFiltros" aria-expanded="{% if filtro_ativo %}true{% else %}false{% endif %}" aria-controls="catalogoFiltros"><span>Filtros{% if filtro_ativo %} <span class="filtros-ativos">· ativos</span>{% endif %}</span></button></div>
+  <div class="filtros-wrapper collapse{% if filtro_ativo %} show{% endif %}" id="catalogoFiltros"><form method="get" class="painel filtros" aria-label="Filtros do catálogo">
     {{ filtros.as_div }}
-    <div class="acoes">
-      <button type="submit">Buscar</button>
-      <a href="{% url 'catalogo' %}">Limpar filtros</a>
-    </div>
-  </form>
-  {% if filtros.errors %}
-    <p role="status">A busca foi aplicada com os campos válidos. Confira os filtros acima.</p>
-  {% endif %}
-  <p>{{ paginator.count }} resultado{{ paginator.count|pluralize }}</p>
+    <div class="acoes"><button type="submit">Buscar</button>{% if filtro_ativo %}<a class="botao botao-secundario" href="{% url 'catalogo' %}">Limpar</a>{% endif %}</div>
+  </form></div>
+  {% if filtros.errors %}<p class="aviso" role="status">A busca foi aplicada com os campos válidos. Confira os filtros acima.</p>{% endif %}
   <ul class="grade">
     {% for filme in filmes %}
-      <li class="painel filme">
-        {% if filme.imagem_url %}
-          <img src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">
-        {% endif %}
-        <h2><a href="{% url 'filme-detalhe' filme.pk %}">{{ filme.titulo }}</a></h2>
-        {% if filme.ano_lancamento %}<p>{{ filme.ano_lancamento }}</p>{% endif %}
-        {% if filme.generos.all %}<p>{{ filme.generos.all|join:", " }}</p>{% endif %}
-        <p>Nota média {{ filme.nota_media|floatformat:1|default:"sem avaliações" }}</p>
-      </li>
-    {% empty %}
-      <li>Nenhum filme encontrado. Tente outro título ou ajuste os filtros.</li>
-    {% endfor %}
+      <li class="filme"><a class="cartao-filme" href="{% url 'filme-detalhe' filme.pk %}">
+        {% if filme.imagem_url %}<img class="poster" src="{{ filme.imagem_url }}" alt="Pôster de {{ filme.titulo }}" loading="lazy">{% else %}<span class="poster-sem-imagem">{{ filme.titulo }}</span>{% endif %}
+        <span class="titulo-filme">{{ filme.titulo }}</span>
+        <span class="meta-filme">{% if filme.ano_lancamento %}{{ filme.ano_lancamento }}{% else %}Ano não informado{% endif %} · {% if filme.nota_media %}<span class="nota" aria-label="Nota média {{ filme.nota_media|floatformat:1 }}">★ {{ filme.nota_media|floatformat:1 }}</span>{% else %}<span class="nota-sem">sem avaliações</span>{% endif %}</span>
+        {% if filme.generos.all %}<span class="meta-filme">{% for genero in filme.generos.all %}{{ genero.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      </a></li>
+    {% empty %}<li class="estado-vazio">{% if filtro_ativo %}<span class="estado-vazio-texto"><span class="kicker">Sem resultados</span><strong>Nenhum filme encontrado.</strong><span>Tente outro título, ajuste os filtros ou procure no TMDB.</span></span><span class="acoes"><a class="botao" href="{% url 'descobrir' %}">Descobrir filmes</a><a class="botao botao-secundario" href="{% url 'catalogo' %}">Limpar filtros</a></span>{% else %}<span class="estado-vazio-texto"><span class="kicker">Sala vazia</span><strong>O catálogo está vazio.</strong><span>Busque no TMDB e traga o primeiro título para a sua parede de filmes.</span></span><span class="acoes"><a class="botao" href="{% url 'descobrir' %}">Descobrir filmes</a>{% if perms.backlog.add_filme %}<a class="botao botao-secundario" href="{% url 'filme-novo' %}">Cadastrar manualmente</a>{% endif %}</span>{% endif %}</li>{% endfor %}
   </ul>
-  {% if is_paginated %}
-    <nav class="paginacao" aria-label="Paginação do catálogo">
-      {% if page_obj.has_previous %}
-        <a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
-      {% endif %}
-      <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
-      {% if page_obj.has_next %}
-        <a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>
-      {% endif %}
-    </nav>
-  {% endif %}
+  {% if is_paginated %}<nav class="paginacao" aria-label="Paginação do catálogo">
+    {% if page_obj.has_previous %}<a class="botao botao-secundario" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+    <span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="botao botao-secundario" href="?{% if consulta %}{{ consulta }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+  </nav>{% endif %}
 {% endblock %}

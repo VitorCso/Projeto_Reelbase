@@ -202,6 +202,8 @@ Contrato completo da API: [`docs/api/`](docs/api/)
 | `src/backend/`      | Projeto Django, apps, migrações e `manage.py` |
 | `src/frontend/`     | Templates e arquivos estáticos usados pelo Django |
 | `Dockerfile`        | Imagem Railway com Gunicorn, WhiteNoise e collectstatic |
+
+O frontend usa Bootstrap 5.3.3 via CDN no [base.html](src/frontend/templates/base.html), apenas para o offcanvas do menu móvel, alertas dispensáveis e collapse dos filtros. O [reelbase.css](src/frontend/static/reelbase.css) é carregado depois do Bootstrap e mantém a identidade visual, os formulários, botões e estados do Reelbase. O asset próprio da home fica em `src/frontend/static/hero-cinema.webp` e é coletado normalmente pelo `collectstatic`.
 | `requirements-railway.txt` | Dependências de produção, incluindo MySQL e Gunicorn |
 | `tests/`            | Casos de teste e evidências de verificação |
 | `scripts/`          | Automação de ambiente e execução |
