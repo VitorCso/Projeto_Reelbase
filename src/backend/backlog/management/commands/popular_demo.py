@@ -15,6 +15,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from backlog.descobrir import chave_cadastro
 from backlog.models import Categoria, Filme, ItemBacklog, Lista, TipoCategoria
 
 
@@ -147,9 +148,13 @@ class Command(BaseCommand):
     def criar_filmes(self, generos):
         filmes = {}
         for titulo, ano, duracao, nomes_generos, sinopse in FILMES:
+            chave = chave_cadastro(titulo, ano)
             filme = Filme.objects.filter(titulo__iexact=titulo, ano_lancamento=ano).first()
             if filme is None:
-                filme = Filme.objects.create(titulo=titulo, ano_lancamento=ano, duracao=duracao, sinopse=sinopse)
+                # Mesma chave do cadastro manual: a importação pelo TMDB reaproveita este filme.
+                filme = Filme.objects.create(
+                    titulo=titulo, ano_lancamento=ano, duracao=duracao, sinopse=sinopse, chave_cadastro=chave
+                )
             else:
                 # Filme já cadastrado pela equipe: preserva os dados e só preenche o que estiver vazio.
                 alterados = []
@@ -157,6 +162,8 @@ class Command(BaseCommand):
                     filme.duracao, alterados = duracao, alterados + ["duracao"]
                 if not filme.sinopse:
                     filme.sinopse, alterados = sinopse, alterados + ["sinopse"]
+                if not filme.chave_cadastro and not Filme.objects.filter(chave_cadastro=chave).exists():
+                    filme.chave_cadastro, alterados = chave, alterados + ["chave_cadastro"]
                 if alterados:
                     filme.save(update_fields=alterados)
             if not filme.generos.exists():

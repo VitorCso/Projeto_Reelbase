@@ -1,0 +1,41 @@
+Cobertura dos testes automatizados (coverage.py)
+Data: 07/12/2026 03:02 — base: main c6464b3 + etapas 1, 2 e 3
+Comando: coverage run --source=backlog,contas,tmdb,reelbase --omit=*/migrations/*,*/tests* manage.py test && coverage report
+
+Name                                          Stmts   Miss  Cover
+-----------------------------------------------------------------
+backlog/__init__.py                               0      0   100%
+backlog/admin.py                                 13      0   100%
+backlog/api_v1.py                               100      0   100%
+backlog/apps.py                                   4      0   100%
+backlog/categorias.py                            64      5    92%
+backlog/consultas.py                             13      0   100%
+backlog/descobrir.py                             75      8    89%
+backlog/forms.py                                 84      1    99%
+backlog/listas.py                                94      3    97%
+backlog/management/__init__.py                    0      0   100%
+backlog/management/commands/__init__.py           0      0   100%
+backlog/management/commands/popular_demo.py     101      1    99%
+backlog/models.py                                75      1    99%
+backlog/openapi.py                                2      0   100%
+backlog/paginas.py                              158      9    94%
+backlog/reports.py                                7      0   100%
+backlog/serializers.py                           79      2    97%
+backlog/urls.py                                   3      0   100%
+backlog/urls_v1.py                                4      0   100%
+backlog/views.py                                 71      5    93%
+contas/__init__.py                                0      0   100%
+contas/backends.py                               15      0   100%
+contas/forms.py                                  30      0   100%
+contas/models.py                                  5      0   100%
+contas/urls.py                                    6      0   100%
+contas/views.py                                  31      8    74%
+reelbase/__init__.py                              0      0   100%
+reelbase/media.py                                14     10    29%
+reelbase/settings.py                             63     13    79%
+reelbase/urls.py                                 14      1    93%
+reelbase/wsgi.py                                  4      4     0%
+tmdb/__init__.py                                  0      0   100%
+tmdb/client.py                                   77      5    94%
+-----------------------------------------------------------------
+TOTAL                                          1206     76    94%

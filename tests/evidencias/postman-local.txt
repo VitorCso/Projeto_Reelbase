@@ -1,0 +1,186 @@
+Execução da coleção Postman com Newman — ambiente LOCAL (dados do popular_demo, conta demo_ana)
+Data: 07/12/2026 03:00 — base: main c6464b3 + etapas 1, 2 e 3
+Comando: npx newman run tests/postman/reelbase-api-v1.postman_collection.json --env-var base_url=http://127.0.0.1:8000 --env-var password=***
+
+Reelbase API v1
+
+❏ 1. Autenticação
+↳ Obter token
+  POST http://127.0.0.1:8000/api/v1/token/ [200 OK, 363B, 162ms]
+  ✓  Status 200
+  ✓  Devolve o token
+
+❏ 2. Catálogo (público)
+↳ Listar gêneros
+  GET http://127.0.0.1:8000/api/v1/generos/ [200 OK, 600B, 6ms]
+  ✓  Status 200
+  ✓  É uma lista com id e nome
+
+↳ Listar filmes (paginado)
+  GET http://127.0.0.1:8000/api/v1/filmes/?page_size=5 [200 OK, 1.82kB, 50ms]
+  ✓  Status 200
+  ✓  Tem paginação
+  ✓  Respeita page_size
+  ✓  Filme com os campos esperados
+
+↳ Buscar por título
+  GET http://127.0.0.1:8000/api/v1/filmes/?q=matrix [200 OK, 665B, 51ms]
+  ✓  Status 200
+  ✓  Todos os títulos contêm o termo
+  ✓  Encontrou o filme
+
+↳ Filtrar por gênero
+  GET http://127.0.0.1:8000/api/v1/filmes/?genero=2 [200 OK, 1.23kB, 53ms]
+  ✓  Status 200
+  ✓  Devolve resultados
+
+↳ Filtrar por ano
+  GET http://127.0.0.1:8000/api/v1/filmes/?ano=1998 [200 OK, 664B, 51ms]
+  ✓  Status 200
+  ✓  Todos são de 1998
+
+↳ Filtrar por nota média mínima
+  GET http://127.0.0.1:8000/api/v1/filmes/?avaliacao=4 [200 OK, 2.36kB, 53ms]
+  ✓  Status 200
+  ✓  Todas as médias são >= 4
+
+↳ Detalhar filme
+  GET http://127.0.0.1:8000/api/v1/filmes/10/ [200 OK, 601B, 53ms]
+  ✓  Status 200
+  ✓  É o filme pedido
+
+❏ 3. Backlog (com token)
+↳ Listar o próprio backlog
+  GET http://127.0.0.1:8000/api/v1/backlog/ [200 OK, 1.37kB, 49ms]
+  ✓  Status 200
+  ✓  Tem paginação
+
+↳ Filtrar backlog por status
+  GET http://127.0.0.1:8000/api/v1/backlog/?status=Assistido [200 OK, 943B, 55ms]
+  ✓  Status 200
+  ✓  Só itens assistidos
+
+↳ Adicionar filme ao backlog
+  POST http://127.0.0.1:8000/api/v1/backlog/ [201 Created, 460B, 65ms]
+  ✓  Status 201
+  ✓  Item criado com o status
+
+↳ Repetir o mesmo filme (400)
+  POST http://127.0.0.1:8000/api/v1/backlog/ [400 Bad Request, 400B, 46ms]
+  ✓  Status 400
+
+↳ Marcar como assistido com nota
+  PATCH http://127.0.0.1:8000/api/v1/backlog/15/ [200 OK, 488B, 50ms]
+  ✓  Status 200
+  ✓  Status e nota alterados
+  ✓  Data do status preenchida
+
+↳ Nota fora do intervalo (400)
+  PATCH http://127.0.0.1:8000/api/v1/backlog/15/ [400 Bad Request, 417B, 49ms]
+  ✓  Status 400
+  ✓  Erro no campo nota
+
+↳ Status inválido (400)
+  PATCH http://127.0.0.1:8000/api/v1/backlog/15/ [400 Bad Request, 398B, 47ms]
+  ✓  Status 400
+  ✓  Erro no campo status
+
+↳ Trocar o filme do item (400)
+  PATCH http://127.0.0.1:8000/api/v1/backlog/15/ [400 Bad Request, 439B, 50ms]
+  ✓  Status 400
+  ✓  Erro no campo filme
+
+↳ Detalhar item
+  GET http://127.0.0.1:8000/api/v1/backlog/15/ [200 OK, 488B, 51ms]
+  ✓  Status 200
+
+❏ 4. Listas (com token)
+↳ Listar as próprias listas
+  GET http://127.0.0.1:8000/api/v1/listas/ [200 OK, 401B, 51ms]
+  ✓  Status 200
+  ✓  Há ao menos uma lista
+
+↳ Adicionar filme a uma lista
+  POST http://127.0.0.1:8000/api/v1/listas/1/filmes/ [200 OK, 333B, 53ms]
+  ✓  Status 200
+
+↳ Adicionar filme a várias listas
+  POST http://127.0.0.1:8000/api/v1/filmes/15/listas/ [200 OK, 336B, 54ms]
+  ✓  Status 200
+  ✓  Lista vinculada
+
+↳ Lista de outra conta ou inexistente (400)
+  POST http://127.0.0.1:8000/api/v1/filmes/15/listas/ [400 Bad Request, 387B, 52ms]
+  ✓  Status 400
+
+↳ Retirar filme da lista
+  DELETE http://127.0.0.1:8000/api/v1/listas/1/filmes/15/ [204 No Content, 288B, 55ms]
+  ✓  Status 204
+
+❏ 5. Relatório (com token)
+↳ Relatório em JSON
+  GET http://127.0.0.1:8000/api/v1/relatorio/ [200 OK, 1.9kB, 53ms]
+  ✓  Status 200
+  ✓  Tem os indicadores
+  ✓  Total confere com a lista
+
+↳ Relatório em CSV
+  GET http://127.0.0.1:8000/api/v1/relatorio/csv/ [200 OK, 1.49kB, 51ms]
+  ✓  Status 200
+  ✓  É CSV
+
+❏ 6. Limpeza
+↳ Remover o item criado
+  DELETE http://127.0.0.1:8000/api/v1/backlog/15/ [204 No Content, 311B, 51ms]
+  ✓  Status 204
+
+↳ Item removido não existe mais (404)
+  GET http://127.0.0.1:8000/api/v1/backlog/15/ [404 Not Found, 395B, 49ms]
+  ✓  Status 404
+
+❏ 7. Erros esperados
+↳ Backlog sem token (401)
+  GET http://127.0.0.1:8000/api/v1/backlog/ [401 Unauthorized, 433B, 48ms]
+  ✓  Status 401
+
+↳ Token inválido (401)
+  GET http://127.0.0.1:8000/api/v1/backlog/ [401 Unauthorized, 386B, 47ms]
+  ✓  Status 401
+
+↳ Senha errada (400)
+  POST http://127.0.0.1:8000/api/v1/token/ [400 Bad Request, 362B, 236ms]
+  ✓  Status 400
+  ✓  Mensagem clara
+
+↳ Filme inexistente (404)
+  GET http://127.0.0.1:8000/api/v1/filmes/999999/ [404 Not Found, 377B, 49ms]
+  ✓  Status 404
+
+↳ Filtro inválido (400)
+  GET http://127.0.0.1:8000/api/v1/filmes/?ano=abc [400 Bad Request, 372B, 48ms]
+  ✓  Status 400
+  ✓  Erro no campo ano
+
+↳ Página inexistente (404)
+  GET http://127.0.0.1:8000/api/v1/filmes/?page=9999 [404 Not Found, 362B, 46ms]
+  ✓  Status 404
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                32 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                32 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                58 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.4s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 11.28kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 58ms [min: 6ms, max: 236ms, s.d.: 38ms] │
+└────────────────────────────────────────────────────────────────┘

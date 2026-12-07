@@ -1,0 +1,129 @@
+Testes automatizados do Reelbase (Django test runner)
+Data: 07/12/2026 03:02 — base: main c6464b3 + etapas 1, 2 e 3 — banco: SQLite
+Comando: python src/backend/manage.py test --noinput -v 2
+
+Found 113 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+Synchronizing apps without migrations:
+Running migrations:
+System check identified no issues (0 silenced).
+test_cria_consulta_e_altera_status (backlog.tests.BacklogApiTests.test_cria_consulta_e_altera_status) ... ok
+test_exporta_csv_com_resumo_e_filmes_do_usuario (backlog.tests.BacklogApiTests.test_exporta_csv_com_resumo_e_filmes_do_usuario) ... ok
+test_exporta_relatorio_vazio_com_totais_zerados (backlog.tests.BacklogApiTests.test_exporta_relatorio_vazio_com_totais_zerados) ... ok
+test_exportacao_isola_dados_de_outra_conta (backlog.tests.BacklogApiTests.test_exportacao_isola_dados_de_outra_conta) ... ok
+test_impede_duplicidade_por_usuario_e_filme (backlog.tests.BacklogApiTests.test_impede_duplicidade_por_usuario_e_filme) ... ok
+test_nao_permite_registro_de_outro_usuario (backlog.tests.BacklogApiTests.test_nao_permite_registro_de_outro_usuario) ... ok
+test_rejeita_filme_sem_id_inteiro (backlog.tests.BacklogApiTests.test_rejeita_filme_sem_id_inteiro) ... ok
+test_rejeita_id_invalido_sem_alterar_vinculos (backlog.tests.BacklogApiTests.test_rejeita_id_invalido_sem_alterar_vinculos) ... ok
+test_rejeita_lista_de_outra_conta_sem_alterar_vinculos (backlog.tests.BacklogApiTests.test_rejeita_lista_de_outra_conta_sem_alterar_vinculos) ... ok
+test_remove_status_preserva_nota_e_comentario (backlog.tests.BacklogApiTests.test_remove_status_preserva_nota_e_comentario) ... ok
+test_remove_vinculo_preserva_filme_outras_listas_e_backlog (backlog.tests.BacklogApiTests.test_remove_vinculo_preserva_filme_outras_listas_e_backlog) ... ok
+test_vincula_filme_a_multiplas_listas_sem_duplicar (backlog.tests.BacklogApiTests.test_vincula_filme_a_multiplas_listas_sem_duplicar) ... ok
+test_crud_e_isolamento (backlog.tests_api_v1.BacklogV1Tests.test_crud_e_isolamento) ... ok
+test_filtro_por_status (backlog.tests_api_v1.BacklogV1Tests.test_filtro_por_status) ... ok
+test_listas_proprias (backlog.tests_api_v1.BacklogV1Tests.test_listas_proprias) ... ok
+test_mesmo_filme_no_patch_e_aceito (backlog.tests_api_v1.BacklogV1Tests.test_mesmo_filme_no_patch_e_aceito) ... ok
+test_relatorio_csv_na_v1 (backlog.tests_api_v1.BacklogV1Tests.test_relatorio_csv_na_v1) ... ok
+test_relatorio_json (backlog.tests_api_v1.BacklogV1Tests.test_relatorio_json) ... ok
+test_trocar_filme_para_um_ja_existente_devolve_400_e_nao_500 (backlog.tests_api_v1.BacklogV1Tests.test_trocar_filme_para_um_ja_existente_devolve_400_e_nao_500) ... ok
+test_detalhe_e_404 (backlog.tests_api_v1.CatalogoPublicoTests.test_detalhe_e_404) ... ok
+test_filtro_invalido_devolve_400 (backlog.tests_api_v1.CatalogoPublicoTests.test_filtro_invalido_devolve_400) ... ok
+test_filtros (backlog.tests_api_v1.CatalogoPublicoTests.test_filtros) ... ok
+test_generos (backlog.tests_api_v1.CatalogoPublicoTests.test_generos) ... ok
+test_lista_sem_login_paginada_e_em_ordem (backlog.tests_api_v1.CatalogoPublicoTests.test_lista_sem_login_paginada_e_em_ordem) ... ok
+test_pagina_do_catalogo_continua_filtrando (backlog.tests_api_v1.CatalogoPublicoTests.test_pagina_do_catalogo_continua_filtrando) ... ok
+test_paginacao (backlog.tests_api_v1.CatalogoPublicoTests.test_paginacao) ... ok
+test_limite_de_requisicoes_devolve_429 (backlog.tests_api_v1.DocumentacaoELimiteTests.test_limite_de_requisicoes_devolve_429) ... ok
+test_schema_e_swagger_publicos (backlog.tests_api_v1.DocumentacaoELimiteTests.test_schema_e_swagger_publicos) ... ok
+test_backlog_com_token_e_sem_credencial (backlog.tests_api_v1.TokenTests.test_backlog_com_token_e_sem_credencial) ... ok
+test_credencial_errada_e_campos_faltando (backlog.tests_api_v1.TokenTests.test_credencial_errada_e_campos_faltando) ... ok
+test_token_por_usuario_e_por_email (backlog.tests_api_v1.TokenTests.test_token_por_usuario_e_por_email) ... ok
+test_api_nao_remove_item_de_outra_conta (backlog.tests_backlog_paginas.BacklogApiRegrasTests.test_api_nao_remove_item_de_outra_conta) ... ok
+test_api_recusa_comentario_acima_de_1000_caracteres (backlog.tests_backlog_paginas.BacklogApiRegrasTests.test_api_recusa_comentario_acima_de_1000_caracteres) ... ok
+test_api_recusa_nota_6 (backlog.tests_backlog_paginas.BacklogApiRegrasTests.test_api_recusa_nota_6) ... ok
+test_api_remove_item_proprio_com_204 (backlog.tests_backlog_paginas.BacklogApiRegrasTests.test_api_remove_item_proprio_com_204) ... ok
+test_adiciona_filme_ao_backlog (backlog.tests_backlog_paginas.BacklogPaginasTests.test_adiciona_filme_ao_backlog) ... ok
+test_altera_status_nota_e_comentario_sem_duplicar (backlog.tests_backlog_paginas.BacklogPaginasTests.test_altera_status_nota_e_comentario_sem_duplicar) ... ok
+test_cenario_da_banca_duas_contas_no_mesmo_filme (backlog.tests_backlog_paginas.BacklogPaginasTests.test_cenario_da_banca_duas_contas_no_mesmo_filme) ... ok
+test_limpar_status_preserva_nota_e_comentario (backlog.tests_backlog_paginas.BacklogPaginasTests.test_limpar_status_preserva_nota_e_comentario) ... ok
+test_meu_backlog_filtra_por_status (backlog.tests_backlog_paginas.BacklogPaginasTests.test_meu_backlog_filtra_por_status) ... ok
+test_meu_backlog_lista_so_os_itens_do_usuario (backlog.tests_backlog_paginas.BacklogPaginasTests.test_meu_backlog_lista_so_os_itens_do_usuario) ... ok
+test_pagina_do_filme_mostra_formulario_do_backlog (backlog.tests_backlog_paginas.BacklogPaginasTests.test_pagina_do_filme_mostra_formulario_do_backlog) ... ok
+test_recusa_comentario_acima_de_1000_caracteres (backlog.tests_backlog_paginas.BacklogPaginasTests.test_recusa_comentario_acima_de_1000_caracteres) ... ok
+test_recusa_nota_fora_de_1_a_5 (backlog.tests_backlog_paginas.BacklogPaginasTests.test_recusa_nota_fora_de_1_a_5) ... ok
+test_remove_do_backlog_sem_afetar_outra_conta (backlog.tests_backlog_paginas.BacklogPaginasTests.test_remove_do_backlog_sem_afetar_outra_conta) ... ok
+test_visitante_e_redirecionado_para_login (backlog.tests_backlog_paginas.BacklogPaginasTests.test_visitante_e_redirecionado_para_login) ... ok
+test_altera_nome_e_filmes_mostram_o_novo (backlog.tests_categorias.CategoriasTests.test_altera_nome_e_filmes_mostram_o_novo) ... ok
+test_alteracao_recusa_nome_ja_existente (backlog.tests_categorias.CategoriasTests.test_alteracao_recusa_nome_ja_existente) ... ok
+test_confirmacao_mostra_total_e_filmes_que_ficam_sem_genero (backlog.tests_categorias.CategoriasTests.test_confirmacao_mostra_total_e_filmes_que_ficam_sem_genero) ... ok
+test_cria_categoria (backlog.tests_categorias.CategoriasTests.test_cria_categoria) ... ok
+test_recusa_nome_vazio_ou_repetido_no_tipo (backlog.tests_categorias.CategoriasTests.test_recusa_nome_vazio_ou_repetido_no_tipo) ... ok
+test_remove_categoria_sem_excluir_filmes (backlog.tests_categorias.CategoriasTests.test_remove_categoria_sem_excluir_filmes) ... ok
+test_usuario_comum_nao_acessa (backlog.tests_categorias.CategoriasTests.test_usuario_comum_nao_acessa) ... ok
+test_404_com_a_identidade_do_reelbase (backlog.tests_demo_erros.PaginasDeErroTests.test_404_com_a_identidade_do_reelbase) ... ok
+test_500_renderiza_sem_contexto (backlog.tests_demo_erros.PaginasDeErroTests.test_500_renderiza_sem_contexto) ... ok
+test_contas_e_permissoes (backlog.tests_demo_erros.PopularDemoTests.test_contas_e_permissoes) ... ok
+test_cria_dados_e_e_idempotente (backlog.tests_demo_erros.PopularDemoTests.test_cria_dados_e_e_idempotente) ... ok
+test_filmes_tem_a_chave_do_cadastro_manual (backlog.tests_demo_erros.PopularDemoTests.test_filmes_tem_a_chave_do_cadastro_manual) ... ok
+test_preserva_filme_existente_e_corrige_genero_em_maiusculas (backlog.tests_demo_erros.PopularDemoTests.test_preserva_filme_existente_e_corrige_genero_em_maiusculas) ... ok
+test_sem_senha_ou_senha_fraca (backlog.tests_demo_erros.PopularDemoTests.test_sem_senha_ou_senha_fraca) ... ok
+test_adiciona_filme_a_varias_listas_sem_duplicar (backlog.tests_listas.ListasTests.test_adiciona_filme_a_varias_listas_sem_duplicar) ... ok
+test_cria_lista_vazia_do_usuario (backlog.tests_listas.ListasTests.test_cria_lista_vazia_do_usuario) ... ok
+test_excluir_pede_confirmacao_e_preserva_o_backlog (backlog.tests_listas.ListasTests.test_excluir_pede_confirmacao_e_preserva_o_backlog) ... ok
+test_lista_de_outra_conta_responde_404 (backlog.tests_listas.ListasTests.test_lista_de_outra_conta_responde_404) ... ok
+test_minhas_listas_mostra_so_as_do_usuario (backlog.tests_listas.ListasTests.test_minhas_listas_mostra_so_as_do_usuario) ... ok
+test_nao_adiciona_em_lista_de_outra_conta (backlog.tests_listas.ListasTests.test_nao_adiciona_em_lista_de_outra_conta) ... ok
+test_outra_conta_pode_usar_o_mesmo_nome (backlog.tests_listas.ListasTests.test_outra_conta_pode_usar_o_mesmo_nome) ... ok
+test_pagina_do_filme_oferece_criar_lista_quando_nao_ha_nenhuma (backlog.tests_listas.ListasTests.test_pagina_do_filme_oferece_criar_lista_quando_nao_ha_nenhuma) ... ok
+test_recusa_nome_vazio_repetido_ou_longo (backlog.tests_listas.ListasTests.test_recusa_nome_vazio_repetido_ou_longo) ... ok
+test_remover_da_lista_pede_confirmacao_e_preserva_a_avaliacao (backlog.tests_listas.ListasTests.test_remover_da_lista_pede_confirmacao_e_preserva_a_avaliacao) ... ok
+test_admin_remove_filme_e_vinculos (backlog.tests_listas.RemoverFilmeDoCatalogoTests.test_admin_remove_filme_e_vinculos) ... ok
+test_admin_ve_quantos_registros_serao_removidos (backlog.tests_listas.RemoverFilmeDoCatalogoTests.test_admin_ve_quantos_registros_serao_removidos) ... ok
+test_usuario_comum_nao_remove (backlog.tests_listas.RemoverFilmeDoCatalogoTests.test_usuario_comum_nao_remove) ... ok
+test_so_o_autor_mexe_no_proprio_comentario (backlog.tests_nota_comentario.NotaEComentarioTests.test_so_o_autor_mexe_no_proprio_comentario) ... ok
+test_uc18_e_uc19_nota_aparece_com_a_media (backlog.tests_nota_comentario.NotaEComentarioTests.test_uc18_e_uc19_nota_aparece_com_a_media) ... ok
+test_uc20_remover_nota_pede_confirmacao_e_mantem_o_resto (backlog.tests_nota_comentario.NotaEComentarioTests.test_uc20_remover_nota_pede_confirmacao_e_mantem_o_resto) ... ok
+test_uc20_sem_nota_nao_ha_o_que_remover (backlog.tests_nota_comentario.NotaEComentarioTests.test_uc20_sem_nota_nao_ha_o_que_remover) ... ok
+test_uc21_comentario_aparece_com_autor_e_data_para_todos (backlog.tests_nota_comentario.NotaEComentarioTests.test_uc21_comentario_aparece_com_autor_e_data_para_todos) ... ok
+test_uc22_editar_comentario_grava_a_data_de_edicao (backlog.tests_nota_comentario.NotaEComentarioTests.test_uc22_editar_comentario_grava_a_data_de_edicao) ... ok
+test_uc23_excluir_comentario_pede_confirmacao_e_permite_comentar_de_novo (backlog.tests_nota_comentario.NotaEComentarioTests.test_uc23_excluir_comentario_pede_confirmacao_e_permite_comentar_de_novo) ... ok
+test_admin_cadastra_filme_com_poster_e_genero (backlog.tests_paginas.PaginasTests.test_admin_cadastra_filme_com_poster_e_genero) ... ok
+test_admin_pode_consultar_relatorio_de_outro_usuario (backlog.tests_paginas.PaginasTests.test_admin_pode_consultar_relatorio_de_outro_usuario) ... ok
+test_busca_aplica_titulo_sem_diferenciar_maiusculas_e_filtros (backlog.tests_paginas.PaginasTests.test_busca_aplica_titulo_sem_diferenciar_maiusculas_e_filtros) ... ok
+test_cadastro_exige_permissao_e_titulo_ano_unicos (backlog.tests_paginas.PaginasTests.test_cadastro_exige_permissao_e_titulo_ano_unicos) ... ok
+test_catalogo_redireciona_visitante_para_login (backlog.tests_paginas.PaginasTests.test_catalogo_redireciona_visitante_para_login) ... ok
+test_filme_rejeita_poster_fora_do_formato_ou_tamanho (backlog.tests_paginas.PaginasTests.test_filme_rejeita_poster_fora_do_formato_ou_tamanho) ... ok
+test_filtro_invalido_avisa_e_aplica_campos_validos (backlog.tests_paginas.PaginasTests.test_filtro_invalido_avisa_e_aplica_campos_validos) ... ok
+test_paginacao_preserva_o_termo_da_busca (backlog.tests_paginas.PaginasTests.test_paginacao_preserva_o_termo_da_busca) ... ok
+test_relatorio_exibe_apenas_dados_proprios_e_oferece_csv (backlog.tests_paginas.PaginasTests.test_relatorio_exibe_apenas_dados_proprios_e_oferece_csv) ... ok
+test_relatorio_vazio_tem_totais_zerados (backlog.tests_paginas.PaginasTests.test_relatorio_vazio_tem_totais_zerados) ... ok
+test_busca_envia_token_no_cabecalho_e_converte_resultados (backlog.tests_tmdb.ClienteTMDBTests.test_busca_envia_token_no_cabecalho_e_converte_resultados) ... ok
+test_erro_do_servidor_vira_indisponivel (backlog.tests_tmdb.ClienteTMDBTests.test_erro_do_servidor_vira_indisponivel) ... ok
+test_falha_de_conexao_vira_indisponivel (backlog.tests_tmdb.ClienteTMDBTests.test_falha_de_conexao_vira_indisponivel) ... ok
+test_http_429_vira_limite (backlog.tests_tmdb.ClienteTMDBTests.test_http_429_vira_limite) ... ok
+test_json_invalido_vira_resposta_invalida (backlog.tests_tmdb.ClienteTMDBTests.test_json_invalido_vira_resposta_invalida) ... ok
+test_json_sem_campos_esperados_vira_resposta_invalida (backlog.tests_tmdb.ClienteTMDBTests.test_json_sem_campos_esperados_vira_resposta_invalida) ... ok
+test_poster_com_caminho_estranho_e_descartado (backlog.tests_tmdb.ClienteTMDBTests.test_poster_com_caminho_estranho_e_descartado) ... ok
+test_sem_token_nao_chama_a_api (backlog.tests_tmdb.ClienteTMDBTests.test_sem_token_nao_chama_a_api) ... ok
+test_timeout_vira_indisponivel (backlog.tests_tmdb.ClienteTMDBTests.test_timeout_vira_indisponivel) ... ok
+test_busca_mostra_mensagem_quando_o_tmdb_falha (backlog.tests_tmdb.DescobrirEImportarTests.test_busca_mostra_mensagem_quando_o_tmdb_falha) ... ok
+test_busca_mostra_resultados_e_marca_o_que_ja_esta_no_catalogo (backlog.tests_tmdb.DescobrirEImportarTests.test_busca_mostra_resultados_e_marca_o_que_ja_esta_no_catalogo) ... ok
+test_importa_filme_com_genero_e_abre_a_pagina_dele (backlog.tests_tmdb.DescobrirEImportarTests.test_importa_filme_com_genero_e_abre_a_pagina_dele) ... ok
+test_importacao_com_id_invalido (backlog.tests_tmdb.DescobrirEImportarTests.test_importacao_com_id_invalido) ... ok
+test_importacao_com_limite_mostra_mensagem_e_nao_grava (backlog.tests_tmdb.DescobrirEImportarTests.test_importacao_com_limite_mostra_mensagem_e_nao_grava) ... ok
+test_liga_ao_filme_manual_de_mesmo_titulo_e_ano (backlog.tests_tmdb.DescobrirEImportarTests.test_liga_ao_filme_manual_de_mesmo_titulo_e_ano) ... ok
+test_reaproveita_genero_existente (backlog.tests_tmdb.DescobrirEImportarTests.test_reaproveita_genero_existente) ... ok
+test_reimportar_o_mesmo_filme_nao_duplica_nem_chama_a_api (backlog.tests_tmdb.DescobrirEImportarTests.test_reimportar_o_mesmo_filme_nao_duplica_nem_chama_a_api) ... ok
+test_visitante_e_redirecionado (backlog.tests_tmdb.DescobrirEImportarTests.test_visitante_e_redirecionado) ... ok
+test_cadastro_cria_conta_comum_com_senha_com_hash (contas.tests.ContasTests.test_cadastro_cria_conta_comum_com_senha_com_hash) ... ok
+test_cadastro_rejeita_email_existente_e_senha_curta (contas.tests.ContasTests.test_cadastro_rejeita_email_existente_e_senha_curta) ... ok
+test_conta_inativa_e_login_incorreto_recebem_a_mesma_mensagem (contas.tests.ContasTests.test_conta_inativa_e_login_incorreto_recebem_a_mesma_mensagem) ... ok
+test_login_por_usuario_ou_email_cria_sessao_para_api (contas.tests.ContasTests.test_login_por_usuario_ou_email_cria_sessao_para_api) ... ok
+test_logout_requer_post_com_csrf_e_limpa_sessao (contas.tests.ContasTests.test_logout_requer_post_com_csrf_e_limpa_sessao) ... ok
+
+----------------------------------------------------------------------
+Ran 113 tests in 15.900s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
