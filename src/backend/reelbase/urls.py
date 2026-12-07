@@ -2,6 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from .media import poster
 from backlog.descobrir import DescobrirView, ImportarFilmeView
@@ -31,6 +32,9 @@ from backlog.paginas import (
 urlpatterns = [
     path("", InicioView.as_view(), name="inicio"),
     path("admin/", admin.site.urls),
+    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
+    path("api/v1/", include("backlog.urls_v1")),
     path("api/", include("backlog.urls")),
     path("conta/", include("contas.urls")),
     path("filmes/", CatalogoView.as_view(), name="catalogo"),

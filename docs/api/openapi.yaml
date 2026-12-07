@@ -1,0 +1,1197 @@
+openapi: 3.0.3
+info:
+  title: Reelbase API
+  version: 1.0.0
+  description: |-
+    API REST do Reelbase, backlog pessoal de filmes.
+
+    **Rotas públicas:** catálogo de filmes e gêneros (`/api/v1/filmes/`, `/api/v1/generos/`).
+
+    **Rotas autenticadas:** backlog, listas e relatório do próprio usuário. Obtenha um token em `POST /api/v1/token/` e envie `Authorization: Token <token>` (botão *Authorize*). A sessão do navegador também é aceita.
+
+    **Limites:** 60 requisições por minuto sem login e 600 por minuto por usuário autenticado; acima disso a API devolve 429.
+
+    **Erros:** respostas JSON com `detail` ou com a lista de erros por campo. Datas em ISO 8601 no fuso America/Sao_Paulo.
+paths:
+  /api/v1/backlog/:
+    get:
+      operationId: backlog_list
+      description: Itens do backlog do usuário autenticado, do mais recente para o
+        mais antigo. Paginado.
+      summary: Listar o próprio backlog
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - Abandonado
+          - Assistido
+          - Quero assistir
+        description: Filtra por status.
+      tags:
+      - Backlog
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemBacklogList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                NotaForaDoIntervalo:
+                  value:
+                    nota:
+                    - Certifique-se de que este valor seja inferior ou igual a 5.
+                  summary: Nota fora do intervalo
+          description: Dados inválidos. O corpo traz a lista de erros por campo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+    post:
+      operationId: backlog_create
+      description: Cria um item para o usuário autenticado. Cada filme entra uma vez
+        só no backlog de cada usuário.
+      summary: Adicionar filme ao backlog
+      tags:
+      - Backlog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemBacklogRequest'
+            examples:
+              NovoItem:
+                value:
+                  filme: 1
+                  status: Quero assistir
+                summary: Novo item
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemBacklogRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemBacklogRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemBacklog'
+              examples:
+                ItemCriado:
+                  value:
+                    id: 10
+                    filme: 1
+                    status: Assistido
+                    status_atualizado_em: '2026-12-07T10:30:00-03:00'
+                    nota: 5
+                    comentario: Fotografia linda.
+                  summary: Item criado
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                NotaForaDoIntervalo:
+                  value:
+                    nota:
+                    - Certifique-se de que este valor seja inferior ou igual a 5.
+                  summary: Nota fora do intervalo
+          description: Dados inválidos. O corpo traz a lista de erros por campo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+  /api/v1/backlog/{id}/:
+    get:
+      operationId: backlog_retrieve
+      summary: Detalhar item do backlog
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Backlog
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemBacklog'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+    put:
+      operationId: backlog_update
+      summary: Substituir item do backlog
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Backlog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemBacklogRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemBacklogRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemBacklogRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemBacklog'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                NotaForaDoIntervalo:
+                  value:
+                    nota:
+                    - Certifique-se de que este valor seja inferior ou igual a 5.
+                  summary: Nota fora do intervalo
+          description: Dados inválidos. O corpo traz a lista de erros por campo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+    patch:
+      operationId: backlog_partial_update
+      description: Envie só os campos que mudam. O filme de um item não pode ser trocado
+        (400).
+      summary: Alterar status, nota ou comentário
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Backlog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItemBacklogRequest'
+            examples:
+              MarcarComoAssistido:
+                value:
+                  status: Assistido
+                  nota: 5
+                summary: Marcar como assistido
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItemBacklogRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItemBacklogRequest'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemBacklog'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                NotaForaDoIntervalo:
+                  value:
+                    nota:
+                    - Certifique-se de que este valor seja inferior ou igual a 5.
+                  summary: Nota fora do intervalo
+          description: Dados inválidos. O corpo traz a lista de erros por campo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+    delete:
+      operationId: backlog_destroy
+      summary: Remover item do backlog
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Backlog
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+  /api/v1/filmes/:
+    get:
+      operationId: filmes_list
+      description: Lista os filmes do catálogo com os mesmos filtros da página de
+        catálogo, em ordem alfabética. Rota pública e paginada (20 por página; até
+        100 com `page_size`). Filtro inválido devolve 400.
+      summary: Buscar filmes do catálogo
+      parameters:
+      - in: query
+        name: ano
+        schema:
+          type: integer
+        description: Ano de lançamento exato.
+      - in: query
+        name: avaliacao
+        schema:
+          type: number
+          format: double
+        description: Nota média mínima (0 a 5).
+      - in: query
+        name: genero
+        schema:
+          type: integer
+        description: ID do gênero (veja /generos/).
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parte do título, sem diferenciar maiúsculas.
+      tags:
+      - Catálogo
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFilmeList'
+              examples:
+                PáginaDeResultados:
+                  value:
+                    count: 123
+                    next: http://api.example.org/accounts/?page=4
+                    previous: http://api.example.org/accounts/?page=2
+                    results:
+                    - count: 1
+                      next: null
+                      previous: null
+                      results:
+                      - id: 1
+                        titulo: Central do Brasil
+                        ano_lancamento: 1998
+                        sinopse: Uma escrevedora de cartas atravessa o país com um
+                          menino em busca do pai dele.
+                        duracao: 113
+                        generos:
+                        - Drama
+                        imagem_url: https://image.tmdb.org/t/p/w342/exemplo.jpg
+                        nota_media: 4.5
+                        tmdb_id: 666
+                  summary: Página de resultados
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                AnoInválido:
+                  value:
+                    ano:
+                    - Informe um número inteiro.
+                  summary: Ano inválido
+          description: Filtro inválido.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Página inexistente.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+  /api/v1/filmes/{filme_id}/listas/:
+    post:
+      operationId: filmes_listas_create
+      description: 'Operação atômica: se algum ID for inválido ou de outra conta,
+        nenhuma lista é alterada.'
+      summary: Adicionar um filme a várias listas
+      parameters:
+      - in: path
+        name: filme_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Listas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VincularListasRequest'
+            examples:
+              DuasListas:
+                value:
+                  lista_ids:
+                  - 2
+                  - 3
+                summary: Duas listas
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VincularListasRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VincularListasRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmeListasResposta'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                NotaForaDoIntervalo:
+                  value:
+                    nota:
+                    - Certifique-se de que este valor seja inferior ou igual a 5.
+                  summary: Nota fora do intervalo
+          description: Dados inválidos. O corpo traz a lista de erros por campo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+  /api/v1/filmes/{id}/:
+    get:
+      operationId: filmes_retrieve
+      description: Dados de um filme do catálogo. Rota pública.
+      summary: Detalhar um filme
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Catálogo
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filme'
+              examples:
+                Filme:
+                  value:
+                    id: 1
+                    titulo: Central do Brasil
+                    ano_lancamento: 1998
+                    sinopse: Uma escrevedora de cartas atravessa o país com um menino
+                      em busca do pai dele.
+                    duracao: 113
+                    generos:
+                    - Drama
+                    imagem_url: https://image.tmdb.org/t/p/w342/exemplo.jpg
+                    nota_media: 4.5
+                    tmdb_id: 666
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+  /api/v1/generos/:
+    get:
+      operationId: generos_list
+      description: Gêneros cadastrados no catálogo. Use o `id` no filtro `genero`
+        de /filmes/. Rota pública.
+      summary: Listar gêneros
+      tags:
+      - Catálogo
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Genero'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+  /api/v1/listas/:
+    get:
+      operationId: listas_list
+      description: Listas do usuário autenticado, com os IDs dos filmes de cada uma.
+      summary: Listar as próprias listas
+      tags:
+      - Listas
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Lista'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+  /api/v1/listas/{lista_id}/filmes/:
+    post:
+      operationId: listas_filmes_create
+      summary: Adicionar um filme a uma lista
+      parameters:
+      - in: path
+        name: lista_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Listas
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VincularFilmeRequest'
+            examples:
+              Filme1:
+                value:
+                  filme: 1
+                summary: Filme 1
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VincularFilmeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VincularFilmeRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaFilmeResposta'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                NotaForaDoIntervalo:
+                  value:
+                    nota:
+                    - Certifique-se de que este valor seja inferior ou igual a 5.
+                  summary: Nota fora do intervalo
+          description: Dados inválidos. O corpo traz a lista de erros por campo.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+  /api/v1/listas/{lista_id}/filmes/{filme_id}/:
+    delete:
+      operationId: listas_filmes_destroy
+      summary: Retirar um filme de uma lista
+      parameters:
+      - in: path
+        name: filme_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: lista_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Listas
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Recurso inexistente ou de outro usuário.
+  /api/v1/relatorio/:
+    get:
+      operationId: relatorio_retrieve
+      description: Totais por status, nota média, comentários e os filmes do backlog
+        do usuário autenticado.
+      summary: Relatório do próprio backlog (JSON)
+      tags:
+      - Relatório
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relatorio'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+  /api/v1/relatorio/csv/:
+    get:
+      operationId: relatorio_csv_retrieve
+      description: Mesmo conteúdo do relatório em JSON, em CSV com BOM UTF-8 para
+        abrir no Excel.
+      summary: Relatório do próprio backlog (CSV)
+      tags:
+      - Relatório
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Credencial ausente ou inválida.
+  /api/v1/token/:
+    post:
+      operationId: token_create
+      description: 'Troca usuário (ou e-mail) e senha por um token. Envie o token
+        nas demais rotas com o header `Authorization: Token <token>`. O token é o
+        mesmo a cada login até ser revogado no admin.'
+      summary: Obter token de acesso
+      tags:
+      - Autenticação
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenEntradaRequest'
+            examples:
+              LoginPorUsuário:
+                value:
+                  username: demo_ana
+                  password: '********'
+                summary: Login por usuário
+              LoginPorE-mail:
+                value:
+                  username: ana@example.com
+                  password: '********'
+                summary: Login por e-mail
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenEntradaRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenEntradaRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenSaida'
+              examples:
+                TokenEmitido:
+                  value:
+                    token: 9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b
+                  summary: Token emitido
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Usuário ou senha inválidos.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: Limite de requisições atingido. Tente de novo em instantes.
+components:
+  schemas:
+    BlankEnum:
+      enum:
+      - ''
+    Erro:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    Filme:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        titulo:
+          type: string
+          maxLength: 255
+        ano_lancamento:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        sinopse:
+          type: string
+        duracao:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        generos:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        imagem_url:
+          type: string
+          format: uri
+          readOnly: true
+          description: URL absoluta do pôster, ou null quando não há pôster.
+        nota_media:
+          type: number
+          format: float
+          readOnly: true
+          description: Média das notas (1 a 5) dadas pelos usuários, ou null.
+        tmdb_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+      required:
+      - generos
+      - id
+      - imagem_url
+      - nota_media
+      - titulo
+    FilmeListasResposta:
+      type: object
+      properties:
+        filme:
+          type: integer
+        listas:
+          type: array
+          items:
+            type: integer
+      required:
+      - filme
+      - listas
+    Genero:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 60
+      required:
+      - id
+      - nome
+    ItemBacklog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        filme:
+          type: integer
+        status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        status_atualizado_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        nota:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        comentario:
+          type: string
+          maxLength: 1000
+      required:
+      - filme
+      - id
+      - status_atualizado_em
+    ItemBacklogRequest:
+      type: object
+      properties:
+        filme:
+          type: integer
+        status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        nota:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        comentario:
+          type: string
+          maxLength: 1000
+      required:
+      - filme
+    Lista:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 60
+        descricao:
+          type: string
+          maxLength: 300
+        filmes:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+      required:
+      - filmes
+      - id
+      - nome
+    ListaFilmeResposta:
+      type: object
+      properties:
+        lista:
+          type: integer
+        filme:
+          type: integer
+      required:
+      - filme
+      - lista
+    NullEnum:
+      enum:
+      - null
+    PaginatedFilmeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Filme'
+    PaginatedItemBacklogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemBacklog'
+    PatchedItemBacklogRequest:
+      type: object
+      properties:
+        filme:
+          type: integer
+        status:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        nota:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        comentario:
+          type: string
+          maxLength: 1000
+    Relatorio:
+      type: object
+      properties:
+        totais_por_status:
+          type: object
+          additionalProperties:
+            type: integer
+        total:
+          type: integer
+        nota_media:
+          type: number
+          format: double
+          nullable: true
+        total_comentarios:
+          type: integer
+        filmes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatorioFilme'
+      required:
+      - filmes
+      - nota_media
+      - totais_por_status
+      - total
+      - total_comentarios
+    RelatorioFilme:
+      type: object
+      properties:
+        filme_id:
+          type: integer
+        titulo:
+          type: string
+        ano_lancamento:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        nota:
+          type: integer
+          nullable: true
+        comentario:
+          type: string
+        status_atualizado_em:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - ano_lancamento
+      - comentario
+      - filme_id
+      - nota
+      - status
+      - status_atualizado_em
+      - titulo
+    StatusEnum:
+      enum:
+      - Quero assistir
+      - Assistido
+      - Abandonado
+      type: string
+      description: |-
+        * `Quero assistir` - Quero assistir
+        * `Assistido` - Assistido
+        * `Abandonado` - Abandonado
+    TokenEntradaRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Nome de usuário ou e-mail da conta.
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenSaida:
+      type: object
+      properties:
+        token:
+          type: string
+          description: 'Envie no header "Authorization: Token <token>".'
+      required:
+      - token
+    VincularFilmeRequest:
+      type: object
+      properties:
+        filme:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      required:
+      - filme
+    VincularListasRequest:
+      type: object
+      properties:
+        lista_ids:
+          type: array
+          items:
+            type: integer
+            maximum: 9223372036854775807
+            minimum: 1
+            format: int64
+      required:
+      - lista_ids
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
+servers:
+- url: https://projetoreelbase-production.up.railway.app
+  description: Produção (Railway)
+- url: http://127.0.0.1:8000
+  description: Ambiente local
+tags:
+- name: Autenticação
+  description: Obtenção do token de acesso.
+- name: Catálogo
+  description: Filmes e gêneros. Rotas públicas.
+- name: Backlog
+  description: Status, nota e comentário de cada filme do usuário.
+- name: Listas
+  description: Listas pessoais de filmes.
+- name: Relatório
+  description: Indicadores do backlog em JSON ou CSV.
