@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Criar conta | Reelbase{% endblock %}
 {% block content %}
-  <section class="painel estreito conta-form"><h1>Criar conta</h1><p class="meta-filme">Monte seu espaço para acompanhar filmes.</p><form method="post" class="campos">{% csrf_token %}{{ form.as_div }}<button type="submit">Criar conta</button></form><p class="helptext">Já tem conta? <a href="{% url 'contas:entrar' %}">Entrar</a></p></section>
+  <section class="painel estreito conta-form"><h1>Criar conta</h1><p class="conta-sub">Monte seu espaço para acompanhar filmes.</p><form method="post" class="campos">{% csrf_token %}{{ form.as_div }}<button type="submit">Criar conta</button></form><p class="helptext">Já tem conta? <a href="{% url 'contas:entrar' %}">Entrar</a></p></section>
 {% endblock %}

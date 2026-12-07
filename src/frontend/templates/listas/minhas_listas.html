@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Minhas listas | Reelbase{% endblock %}
 {% block content %}
-  <div class="cabecalho-secao"><div><h1>Minhas listas</h1><p>Coleções para os filmes que você quer manter juntos.</p></div></div>
-  <form method="post" class="painel estreito campos"><h2>Criar uma lista</h2>{% csrf_token %}{{ form.as_div }}<div class="acoes"><button type="submit">Criar lista</button></div></form>
-  <ul class="grade lista-filmes">{% for lista in listas %}<li class="painel"><h2><a href="{% url 'lista-detalhe' lista.pk %}">{{ lista.nome }}</a></h2>{% if lista.descricao %}<p class="meta-filme">{{ lista.descricao }}</p>{% endif %}<p class="meta-filme">{{ lista.filmes.all|length }} filme{{ lista.filmes.all|length|pluralize }}</p></li>{% empty %}<li class="painel estado-vazio"><strong>Você ainda não criou nenhuma lista.</strong><span>Crie uma coleção para organizar seus filmes.</span><span class="acoes"><a class="botao" href="{% url 'catalogo' %}">Abrir catálogo</a></span></li>{% endfor %}</ul>
+  <div class="cabecalho-secao"><div><h1>Minhas listas</h1><p>Coleções para os filmes que você quer manter juntos.</p></div>{% if listas %}<span class="contador">{{ listas|length }} lista{{ listas|length|pluralize }}</span>{% endif %}</div>
+  <div class="listas-layout{% if not listas %} sem-listas{% endif %}">
+    <form method="post" class="painel campos lista-form" aria-labelledby="titulo-nova-lista"><h2 id="titulo-nova-lista">{% if listas %}Criar uma lista{% else %}Crie sua primeira lista{% endif %}</h2>{% csrf_token %}{{ form.as_div }}<div class="acoes"><button type="submit">{% if listas %}Criar lista{% else %}Criar primeira lista{% endif %}</button></div></form>
+    {% if listas %}<ul class="grade-listas">{% for lista in listas %}<li class="painel cartao-lista"><h2><a href="{% url 'lista-detalhe' lista.pk %}">{{ lista.nome }}</a></h2>{% if lista.descricao %}<p class="meta-filme">{{ lista.descricao }}</p>{% endif %}<p class="meta-filme">{{ lista.filmes.all|length }} filme{{ lista.filmes.all|length|pluralize }}</p></li>{% endfor %}</ul>
+    {% else %}<div class="estado-vazio"><div class="estado-vazio-texto"><span class="kicker">Nenhuma coleção ainda</span><strong>Você ainda não criou nenhuma lista.</strong><span>Agrupe filmes por clima, diretor ou ocasião — como “Clássicos de domingo”.</span><ol class="passos"><li>Dê um nome à lista no formulário.</li><li>Abra um filme no catálogo.</li><li>Escolha a lista em “Adicionar às listas”.</li></ol></div></div>{% endif %}
+  </div>
 {% endblock %}
