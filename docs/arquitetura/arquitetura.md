@@ -1,6 +1,6 @@
 # Arquitetura do Reelbase
 
-**Versão:** 0.6 (rascunho para revisão do grupo) · **Data:** 06/12/2026  
+**Versão:** 0.7 (rascunho para revisão do grupo) · **Data:** 07/12/2026  
 **Responsável:** Vítor Camargo da Silva Oliveira (Arquiteto / Tech Lead)  
 **Base no código:** commit `c229d23` da `main` (com o deploy na Railway)
 
@@ -179,18 +179,32 @@ Fonte editável: [`diagrama-implantacao.drawio`](diagrama-implantacao.drawio) ·
 
 - [ ] Volume da Railway para os pôsteres (`MEDIA_ROOT`), para as imagens não sumirem a cada deploy.
 - [ ] Plano da Railway na apresentação: gratuito ou Hobby.
-- [ ] Se o cadastro manual de filmes continua junto com a importação do TMDB.
-- [ ] Registrar no README a URL pública da Railway.
+- [x] Se o cadastro manual de filmes continua junto com a importação do TMDB: os dois fluxos continuam.
+- [x] Registrar no README a URL pública da Railway.
 
 **Artefatos que precisam acompanhar o código:**
 
 - [x] README, seções 4, 6 e 8 atualizadas para as pastas `src/frontend/` e `src/backend/`, `Dockerfile`, `requirements-railway.txt` e o `manage.py` em `src/backend/`.
 - [ ] Confirmar a versão efetiva do MySQL no Railway com `SELECT VERSION()` e registrar o resultado no README/DER.
-- [ ] Implementar o módulo `tmdb` e a busca.
+- [x] Implementar o módulo `tmdb` e a busca (seção 8).
 
 ---
 
-## 8. Referências
+## 8. Alterações registradas na Fase 2
+
+As mudanças abaixo aconteceram no código depois da versão 0.6 deste documento. Elas não mudam as camadas descritas na seção 1; ampliam o que cada uma faz.
+
+| Data | Alteração | Onde está | Efeito na arquitetura |
+| --- | --- | --- | --- |
+| 06/12/2026 | Integração com o TMDB implementada (busca em `/search/movie`, detalhes em `/movie/{id}`, timeout e tratamento de 401/403/404/429, rede e JSON inválido) | `src/backend/tmdb/client.py`, `backlog/descobrir.py` | O fluxo 3.2 passa de planejado a implementado: a tela Descobrir busca no TMDB e importa o filme para o catálogo |
+| 06/12/2026 | Interface redesenhada com Bootstrap 5.3.3 e fontes Archivo e IBM Plex Sans carregados por CDN | `src/frontend/templates/base.html`, `src/frontend/static/reelbase.css` | O navegador passa a depender do jsDelivr e do Google Fonts para estilos e fontes; o servidor não muda |
+| 07/12/2026 | API REST v1 em `/api/v1/` com catálogo público, token (`rest_framework.authtoken`), paginação, limites de requisição e documentação OpenAPI (drf-spectacular) em `/api/docs/` | `src/backend/backlog/api_v1.py`, `urls_v1.py`, `reelbase/settings.py` | A API ganha acesso para terceiros sem sessão; nova tabela de tokens no MySQL. As rotas sem versão continuam ativas |
+| 07/12/2026 | Migrations e dados de demonstração executados na inicialização do contêiner | `Dockerfile`, `backlog/management/commands/popular_demo.py` | O deploy aplica o esquema do banco sozinho; com `DEMO_PASSWORD`, recria as contas e os dados de demonstração |
+| 07/12/2026 | Páginas de erro 404 e 500 próprias e HSTS de um ano em produção | `src/frontend/templates/404.html`, `500.html`, `reelbase/settings.py` | Sem impacto nas camadas; melhora a operação em produção |
+
+---
+
+## 9. Referências
 
 - Django Software Foundation. *Deploying Django*. https://docs.djangoproject.com/en/5.2/howto/deployment/
 - Django Software Foundation. *Databases: MySQL notes*. https://docs.djangoproject.com/en/5.2/ref/databases/#mysql-notes
@@ -201,3 +215,4 @@ Fonte editável: [`diagrama-implantacao.drawio`](diagrama-implantacao.drawio) ·
 - Railway. *Free Plan*. https://docs.railway.com/pricing/free-plan
 - Render. *Deploy for Free*. https://render.com/docs/free
 - TMDB. *API — Developer documentation*. https://developer.themoviedb.org/
+- drf-spectacular. *Documentation*. https://drf-spectacular.readthedocs.io/

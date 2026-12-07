@@ -1,13 +1,17 @@
+<p align="center"><img src="images/reelbase-assinatura.svg" alt="Reelbase" width="320"></p>
+
 # Reelbase
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue) ![Licença](https://img.shields.io/badge/licen%C3%A7a-acad%C3%AAmica-lightgrey)
+![Status](https://img.shields.io/badge/status-Fase%202-brightgreen) ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue) ![Licença](https://img.shields.io/badge/licen%C3%A7a-acad%C3%AAmica-lightgrey)
 
 **Instituição:** Centro Universitário de Brasília (UniCEUB)  
 **Curso:** Superior de Tecnologia em Análise e Desenvolvimento de Sistemas  
 **Disciplina:** Desenvolvimento Web  
 **Turma / Semestre:** Turma A — 2026.2  
 **Professor(a):** Felippe Pires Ferreira  
-**Status do projeto:** Em desenvolvimento — Fase 2 (implementação)
+**Status do projeto:** Fase 2 (implementação) — aplicação publicada  
+**Aplicação:** https://projetoreelbase-production.up.railway.app/  
+**Documentação da API:** https://projetoreelbase-production.up.railway.app/api/docs/
 
 ---
 
@@ -17,7 +21,7 @@
 - [2. Funcionalidades](#2-funcionalidades)
 - [3. Demonstração](#3-demonstração)
 - [4. Tecnologias utilizadas](#4-tecnologias-utilizadas)
-- [5. Arquitetura](#5-arquitetura)
+- [5. Arquitetura e API](#5-arquitetura-e-api)
 - [6. Organização dos diretórios](#6-organização-dos-diretórios)
 - [7. Participantes](#7-participantes)
 - [8. Como executar](#8-como-executar)
@@ -28,12 +32,11 @@
 - [13. Histórico de versões](#13-histórico-de-versões)
 - [14. Limitações e próximos passos](#14-limitações-e-próximos-passos)
 - [15. Licença, referências e contato](#15-licença-referências-e-contato)
+- [16. Quadro de submissão](#16-quadro-de-submissão)
 
 ---
 
 ## 1. Descrição do projeto
-
-*Apresente o contexto, o problema e a solução proposta. Use linguagem objetiva (dois a quatro parágrafos).*
 
 O Reelbase é uma aplicação web voltada para usuários que desejam organizar e acompanhar os filmes que pretendem assistir, já assistiram ou decidiram abandonar. A proposta surge da dificuldade de manter essas informações centralizadas de forma simples e acessível.
 
@@ -65,18 +68,19 @@ Os dados dos filmes exibidos na aplicação são obtidos da API do [TMDB](https:
 | Funcionalidade | Descrição | Status |
 | -------------- | --------- | ------ |
 | Autenticação | Cadastro, login por usuário ou e-mail e logout por sessão | Implementada |
-| Busca de filmes | Pesquisa local e busca externa pelo TMDB | Implementada |
-| Cadastro de filmes | Inclusão no catálogo com dados, gêneros e pôster | Implementada para a administração |
-| Visualização de filmes | Exibição de informações como título, sinopse, gênero, lançamento e avaliação | Implementada |
-| Backlog de filmes | Adição de filmes à lista pessoal do usuário | Implementada (API) |
-| Gerenciamento do backlog | Consulta, alteração e remoção de filmes da lista pessoal | Parcial: consulta e alteração; remoção pendente |
-| Listas pessoais | Organização dos filmes em listas do próprio usuário | Implementada (API) |
-| Status dos filmes | Classificação dos filmes como Quero assistir, Assistido ou Abandonado | Implementada (API) |
-| Avaliação de filmes | Registro de nota e comentário pessoal para filmes assistidos | Implementada (API) |
-| Filtros | Busca combinada por gênero, ano e nota média mínima | Implementada no catálogo |
-| Relatórios | Exibição de informações consolidadas sobre o backlog do usuário | Implementada |
-| Exportação de relatório | Exportação ou impressão das informações do relatório | Implementada (CSV) |
-| API REST | Disponibilização dos dados do sistema em formato JSON para consumo externo | Parcial: backlog, listas e relatório |
+| Busca de filmes | Pesquisa no catálogo local e busca externa no TMDB (Descobrir) | Implementada |
+| Cadastro de filmes | Inclusão manual com dados, gêneros e pôster, ou importação pelo TMDB | Implementada (administração) |
+| Remoção de filmes | Exclusão do catálogo com confirmação | Implementada (administração) |
+| Categorias | Criação, alteração e remoção de gêneros usados nos filtros | Implementada (administração) |
+| Visualização de filmes | Título, sinopse, gêneros, ano, duração, pôster, nota média e comentários | Implementada |
+| Backlog de filmes | Adição, consulta, alteração e remoção de filmes na lista pessoal | Implementada (páginas e API) |
+| Status dos filmes | Quero assistir, Assistido ou Abandonado, com data da última mudança | Implementada (páginas e API) |
+| Avaliação de filmes | Nota de 1 a 5 e comentário de até 1000 caracteres, com edição e remoção | Implementada (páginas e API) |
+| Listas pessoais | Criação e exclusão de listas; inclusão e retirada de filmes | Implementada (páginas e API) |
+| Filtros | Busca combinada por título, gênero, ano e nota média mínima | Implementada (páginas e API) |
+| Relatórios | Totais por status, nota média, comentários e filmes do backlog | Implementada (página e API JSON) |
+| Exportação de relatório | Download em CSV compatível com Excel | Implementada |
+| API REST | API v1 documentada em OpenAPI/Swagger, com catálogo público e token | Implementada |
 
 ### Requisitos não funcionais
 
@@ -89,19 +93,32 @@ Os dados dos filmes exibidos na aplicação são obtidos da API do [TMDB](https:
 
 ## 3. Demonstração
 
-A aplicação já roda localmente com telas para contas, catálogo, busca e relatório.
+| Tela | Produção | Descrição |
+| ---- | -------- | --------- |
+| Início | [/](https://projetoreelbase-production.up.railway.app/) | Apresentação, cadastro e entrada |
+| Catálogo | [/filmes/](https://projetoreelbase-production.up.railway.app/filmes/) | Busca por título, filtros, detalhes e paginação |
+| Descobrir | [/filmes/descobrir/](https://projetoreelbase-production.up.railway.app/filmes/descobrir/) | Busca no TMDB e importação para o catálogo |
+| Meu backlog | [/backlog/](https://projetoreelbase-production.up.railway.app/backlog/) | Filmes do usuário por status |
+| Minhas listas | [/listas/](https://projetoreelbase-production.up.railway.app/listas/) | Listas pessoais |
+| Relatório | [/relatorio/](https://projetoreelbase-production.up.railway.app/relatorio/) | Indicadores do backlog e download do CSV |
+| Cadastrar filme | [/filmes/novo/](https://projetoreelbase-production.up.railway.app/filmes/novo/) | Cadastro manual (administração) |
+| Categorias | [/categorias/](https://projetoreelbase-production.up.railway.app/categorias/) | Gêneros do catálogo (administração) |
+| Documentação da API | [/api/docs/](https://projetoreelbase-production.up.railway.app/api/docs/) | Swagger UI da API v1 |
+| Administração | [/admin/](https://projetoreelbase-production.up.railway.app/admin/) | Painel do Django |
 
-| Tela | Endereço local | Descrição |
-| ---- | -------------- | --------- |
-| Início | http://127.0.0.1:8000/ | Links para criar conta e entrar |
-| Catálogo | http://127.0.0.1:8000/filmes/ | Busca por título, filtros, detalhes e paginação |
-| Novo filme | http://127.0.0.1:8000/filmes/novo/ | Cadastro manual por administrador com permissão |
-| Relatório | http://127.0.0.1:8000/relatorio/ | Totais, filmes por status e download do próprio CSV |
-| Administração | http://127.0.0.1:8000/admin/ | Cadastro de filmes, listas e itens do backlog |
-| API do backlog | http://127.0.0.1:8000/api/backlog/ | Consulta e cadastro de itens do backlog do usuário logado |
+Localmente, troque o domínio por `http://127.0.0.1:8000`.
 
-**Protótipo:** a definir em [`docs/prototipos/`](docs/prototipos/).  
-**Aplicação publicada:** https://projetoreelbase-production.up.railway.app/
+### Contas de demonstração
+
+O comando `popular_demo` cria 20 filmes, 10 gêneros e as contas abaixo. Em produção ele roda a cada deploy quando a variável `DEMO_PASSWORD` está definida. A senha é a mesma para as três contas e é informada ao professor no quadro de submissão; ela não fica no repositório.
+
+| Usuário | Perfil | O que mostra |
+| ------- | ------ | ------------ |
+| `demo_ana` | Usuária comum | Backlog com os três status, notas, comentários e a lista "Favoritos" |
+| `demo_bruno` | Usuário comum | Outro backlog, para comparar médias e isolamento de dados |
+| `demo_admin` | Staff sem superusuário | Cadastro e remoção de filmes, categorias e relatório de outros usuários |
+
+**Identidade visual:** [`docs/prototipos/`](docs/prototipos/).
 
 ---
 
@@ -109,49 +126,55 @@ A aplicação já roda localmente com telas para contas, catálogo, busca e rela
 
 | Camada             | Tecnologia                                        | Versão      |
 | ------------------ | ------------------------------------------------- | ----------- |
-| Linguagem          | Python                                            | 3.12+       |
+| Linguagem          | Python                                            | 3.12        |
 | Backend            | Django                                            | 5.2 LTS     |
-| API REST           | Django REST Framework                             | 3.x         |
-| Frontend           | Django Templates, HTML5, CSS3, JavaScript         | —           |
-| Banco de dados     | MySQL (produção) / SQLite (desenvolvimento e testes) | versão Railway a confirmar / —  |
+| API REST           | Django REST Framework + drf-spectacular (OpenAPI) | 3.x / 0.28+ |
+| Frontend           | Django Templates, HTML5, CSS3, Bootstrap (CDN)    | Bootstrap 5.3.3 |
+| Tipografia         | Archivo e IBM Plex Sans (Google Fonts)            | —           |
+| Banco de dados     | MySQL (produção) / SQLite (desenvolvimento e testes) | 8.4 LTS [confirmar] / — |
+| Hospedagem         | Railway (Dockerfile, Gunicorn, WhiteNoise)        | —           |
 | API externa        | TMDB API (The Movie Database)                     | v3          |
-| Testes             | Django Test Framework + Postman                   | —           |
-| Segurança          | Bandit + OWASP ZAP                                | —           |
+| Testes             | Django Test Framework, coverage.py, Postman/Newman | —          |
 | Modelagem          | draw.io                                           | —           |
 | Outras ferramentas | Git, GitHub                                       | —           |
 
 ---
 
-## 5. Arquitetura
+## 5. Arquitetura e API
 
-- O Reelbase utilizará uma arquitetura monolítica com Django.
-- A interface será feita com Django Templates, HTML, CSS e JavaScript.
-- O Django será responsável pelo login, backlog, regras do sistema e comunicação com a TMDB.
-- O MySQL será utilizado para armazenar os dados dos usuários e do backlog; a versão exata do serviço Railway ainda precisa ser confirmada com `SELECT VERSION()`.
-- A API própria será desenvolvida com Django REST Framework e utilizará JSON.
+- Um único projeto Django, com o backend em `src/backend/` (apps `contas`, `backlog` e `tmdb`) e a interface em `src/frontend/` (templates e arquivos estáticos).
+- O Django cuida do login por sessão, do catálogo, do backlog, das regras de negócio, da API REST e da comunicação com o TMDB.
+- O MySQL guarda usuários, catálogo, backlog e listas; o SQLite é usado no desenvolvimento local e nos testes, escolhido pela variável `DB_ENGINE`.
+- A API própria usa Django REST Framework, responde em JSON e é documentada em OpenAPI pelo drf-spectacular.
+- A chamada ao TMDB acontece só no backend, para o token nunca chegar ao navegador.
 
-**Decisões relevantes:**
+Detalhes, diagramas e decisões: [`docs/arquitetura/`](docs/arquitetura/).
 
-- Arquitetura monolítica escolhida por ser mais simples de desenvolver e manter.
-- MySQL escolhido como banco de dados de produção; SQLite é usado no desenvolvimento local e nos testes, selecionado pela variável `DB_ENGINE`.
-- TMDB será utilizada como fonte das informações dos filmes (campo `tmdb_id` no modelo `Filme`).
-- Django REST Framework utilizado para a API REST.
-- A comunicação com a TMDB será feita pelo backend para não expor a chave da API.
+### API REST v1
 
-### Endpoints principais
+URL-base: `https://projetoreelbase-production.up.railway.app/api/v1/`
 
-| Método | Rota | Descrição |
-| ------ | ---- | --------- |
-| GET | `/api/backlog/` | Consultar os filmes do backlog |
-| POST | `/api/backlog/` | Adicionar um filme ao backlog |
-| GET | `/api/backlog/{id}/` | Consultar um filme específico do backlog |
-| PATCH | `/api/backlog/{id}/` | Alterar status, nota ou comentário |
-| GET | `/api/relatorios/exportar/` | Baixar relatório CSV do próprio backlog |
-| POST | `/api/filmes/{id}/listas/` | Vincular um filme a uma ou mais listas próprias |
-| POST | `/api/listas/{id}/filmes/` | Vincular um filme a uma lista própria |
-| DELETE | `/api/listas/{id}/filmes/{filme_id}/` | Retirar o filme da lista própria |
+- **Documentação interativa:** [`/api/docs/`](https://projetoreelbase-production.up.railway.app/api/docs/) (Swagger UI) · esquema OpenAPI em [`/api/schema/`](https://projetoreelbase-production.up.railway.app/api/schema/) e em [`docs/api/openapi.yaml`](docs/api/openapi.yaml)
+- **Autenticação:** `POST /api/v1/token/` com usuário (ou e-mail) e senha devolve um token; envie `Authorization: Token <token>`. A sessão do navegador também é aceita.
+- **Limites:** 60 requisições por minuto sem login e 600 por minuto por usuário; acima disso, 429.
+- **Paginação:** `page` e `page_size` (até 100) nas listagens de filmes e de backlog.
 
-Contrato completo da API: [`docs/api/`](docs/api/)
+| Método | Rota | Acesso | Descrição |
+| ------ | ---- | ------ | --------- |
+| POST | `/api/v1/token/` | Público | Obter token |
+| GET | `/api/v1/generos/` | Público | Gêneros do catálogo |
+| GET | `/api/v1/filmes/` | Público | Buscar filmes (`q`, `genero`, `ano`, `avaliacao`) |
+| GET | `/api/v1/filmes/{id}/` | Público | Detalhar filme |
+| GET, POST | `/api/v1/backlog/` | Token | Listar (filtro `status`) e adicionar itens do próprio backlog |
+| GET, PUT, PATCH, DELETE | `/api/v1/backlog/{id}/` | Token | Consultar, alterar e remover um item |
+| GET | `/api/v1/listas/` | Token | Listas do usuário |
+| POST | `/api/v1/listas/{id}/filmes/` | Token | Adicionar filme a uma lista |
+| DELETE | `/api/v1/listas/{id}/filmes/{filme_id}/` | Token | Retirar filme da lista |
+| POST | `/api/v1/filmes/{id}/listas/` | Token | Adicionar filme a várias listas de uma vez |
+| GET | `/api/v1/relatorio/` | Token | Relatório do backlog em JSON |
+| GET | `/api/v1/relatorio/csv/` | Token | Relatório do backlog em CSV |
+
+As rotas anteriores sem versão (`/api/backlog/`, `/api/relatorios/exportar/` etc.) continuam respondendo, mas a referência é a v1.
 
 ---
 
@@ -166,30 +189,30 @@ Contrato completo da API: [`docs/api/`](docs/api/)
 ├── requirements.txt          # Dependências (SQLite)
 ├── requirements-mysql.txt    # Dependências + driver do MySQL
 ├── requirements-railway.txt  # Dependências do serviço Railway
+├── Dockerfile                # Imagem da Railway: migrate, popular_demo e Gunicorn
 ├── docs/                     # Documentação do projeto
 │   ├── visao/                # Documento de Visão
 │   ├── modelagem/
 │   │   ├── casos-de-uso/     # Diagrama UML e especificações textuais
 │   │   └── banco-de-dados/   # Modelo de dados (fonte editável + exportação)
 │   ├── arquitetura/          # Diagramas de componentes/implantação e justificativas
-│   ├── api/                  # Contrato da API própria e plano de integração externa
+│   ├── api/                  # OpenAPI da API v1, contrato e plano de integração externa
 │   ├── prototipos/           # Identidade visual e protótipos das telas
 │   ├── planejamento/         # Backlog, responsáveis e cronograma
-│   └── seguranca/            # Relatórios SAST e DAST (Fase 2)
-├── images/                   # Figuras da documentação geral
-├── Dockerfile                # Imagem do serviço web no Railway
+│   └── seguranca/            # Relatórios de segurança
+├── images/                   # Figuras do README (assinatura visual, semáforo de IA)
 ├── src/                      # Código-fonte da aplicação
 │   ├── backend/              # Projeto e apps Django
 │   │   ├── manage.py
 │   │   ├── reelbase/         # settings, urls, wsgi e mídia
 │   │   ├── contas/           # Cadastro e autenticação
-│   │   ├── backlog/          # Catálogo, backlog, listas e relatório
+│   │   ├── backlog/          # Catálogo, backlog, listas, relatório, API v1 e popular_demo
 │   │   └── tmdb/             # Cliente da API externa
 │   └── frontend/             # Arquivos renderizados pelo Django
-│       ├── templates/        # Templates HTML
-│       └── static/           # CSS, JavaScript e imagens estáticas
-├── tests/                    # Testes automatizados (Fase 2)
-└── scripts/                  # Scripts auxiliares de setup e deploy
+│       ├── templates/        # Templates HTML, incluindo 404 e 500
+│       └── static/           # CSS e imagens
+├── tests/                    # Coleção Postman, roteiro manual e evidências
+└── scripts/                  # Scripts auxiliares
 ```
 
 | Diretório / arquivo | Função |
@@ -201,12 +224,12 @@ Contrato completo da API: [`docs/api/`](docs/api/)
 | `images/`           | Figuras do README (não usar para diagramas de modelagem) |
 | `src/backend/`      | Projeto Django, apps, migrações e `manage.py` |
 | `src/frontend/`     | Templates e arquivos estáticos usados pelo Django |
-| `Dockerfile`        | Imagem Railway com Gunicorn, WhiteNoise e collectstatic |
-
-O frontend usa Bootstrap 5.3.3 via CDN no [base.html](src/frontend/templates/base.html), apenas para o offcanvas do menu móvel, alertas dispensáveis e collapse dos filtros. O [reelbase.css](src/frontend/static/reelbase.css) é carregado depois do Bootstrap e mantém a identidade visual, os formulários, botões e estados do Reelbase. O asset próprio da home fica em `src/frontend/static/hero-cinema.webp` e é coletado normalmente pelo `collectstatic`.
+| `Dockerfile`        | Imagem da Railway: `collectstatic` no build; `migrate`, `popular_demo` (opcional) e Gunicorn na inicialização |
 | `requirements-railway.txt` | Dependências de produção, incluindo MySQL e Gunicorn |
-| `tests/`            | Casos de teste e evidências de verificação |
-| `scripts/`          | Automação de ambiente e execução |
+| `tests/`            | Coleção Postman, roteiro de teste manual e evidências de execução |
+| `scripts/`          | Automação auxiliar (geração do PDF do DER) |
+
+O frontend carrega o Bootstrap 5.3.3 por CDN no [base.html](src/frontend/templates/base.html), usado no menu móvel (offcanvas), nos alertas e no recolhimento dos filtros. O [reelbase.css](src/frontend/static/reelbase.css) vem depois do Bootstrap e define a identidade visual. As fontes Archivo e IBM Plex Sans vêm do Google Fonts.
 
 Todo diagrama é versionado com o **arquivo-fonte editável** e uma **exportação em PDF, PNG ou SVG**.
 
@@ -226,14 +249,12 @@ Todo diagrama é versionado com o **arquivo-fonte editável** e uma **exportaç�
 
 ## 8. Como executar
 
-As instruções abaixo executam a base Django desta etapa.
-
 ### Pré-requisitos
 
 - Git
 - Python 3.12+
-- SQLite (padrão para desenvolvimento e testes) ou MySQL (versão Railway a confirmar)
-- Token TMDB configurado em `TMDB_READ_ACCESS_TOKEN` para usar Descobrir/importação
+- SQLite (padrão para desenvolvimento e testes) ou MySQL 8.4
+- Token TMDB em `TMDB_READ_ACCESS_TOKEN` para usar Descobrir e a importação
 
 ### Instalação e execução
 
@@ -259,91 +280,52 @@ cp .env.example .env        # Windows: copy .env.example .env
 # 5. Aplicar as migrations a partir da raiz do repositório
 python src/backend/manage.py migrate
 
-# 6. (Opcional) Criar um superusuário
+# 6. (Opcional) Criar dados e contas de demonstração (defina DEMO_PASSWORD no .env)
+python src/backend/manage.py popular_demo
+
+# 7. (Opcional) Criar um superusuário
 python src/backend/manage.py createsuperuser
 
-# 7. Executar a aplicação
+# 8. Executar a aplicação
 python src/backend/manage.py runserver
 ```
 
-**Acesso local:** http://127.0.0.1:8000
+**Acesso local:** http://127.0.0.1:8000 · **Swagger local:** http://127.0.0.1:8000/api/docs/
 
-**Aplicação publicada:** https://projetoreelbase-production.up.railway.app/
+Para usar MySQL, instale `requirements-mysql.txt` e preencha `DB_ENGINE=mysql` e as opções de conexão no `.env`. O driver `mysqlclient` pode exigir as bibliotecas de desenvolvimento do MySQL no sistema.
 
-No Railway, o `Dockerfile` instala `requirements-railway.txt`, executa `collectstatic` e inicia `gunicorn` com `--chdir src/backend`. Para reproduzir manualmente o fluxo de produção:
-
-```bash
-python -m pip install -r requirements-railway.txt
-python src/backend/manage.py migrate
-python src/backend/manage.py collectstatic --noinput
-gunicorn --chdir src/backend reelbase.wsgi:application --bind 0.0.0.0:8000
-```
-
-Para demonstrar o cadastro de filmes, entre com o superusuário e cadastre as
-categorias desejadas do tipo Gênero no painel administrativo. Os pôsteres de
-desenvolvimento são gravados em `media/posteres/` por padrão. No Railway, o valor
-recomendado é `MEDIA_ROOT=/data/media` com um volume montado em `/data/media`.
-
-Para usar MySQL, instale as dependências com `python -m pip install -r requirements-mysql.txt`
-e preencha `DB_ENGINE=mysql` e as opções de conexão no `.env`. O driver
-`mysqlclient` pode exigir as bibliotecas de desenvolvimento do MySQL no sistema.
-
-### API de backlog
-
-As rotas usam autenticação de sessão do Django. Faça login no admin ou em outra interface que crie a sessão antes de chamar a API. Cada usuário só enxerga os próprios itens.
-Nos exemplos de terminal, `cookies.txt` contém os cookies da sessão autenticada e `CSRF_TOKEN` recebe o valor do cookie `csrftoken` após o login.
+### Usando a API
 
 ```bash
-# criar um item (o filme precisa existir)
-curl -b cookies.txt -c cookies.txt -X POST http://127.0.0.1:8000/api/backlog/ \
-  -H "Content-Type: application/json" \
-  -H "X-CSRFToken: $CSRF_TOKEN" \
-  -d '{"filme": 1, "status": "Quero assistir"}'
+BASE=https://projetoreelbase-production.up.railway.app
 
-# consultar o próprio backlog
-curl -b cookies.txt http://127.0.0.1:8000/api/backlog/
+# catálogo público, sem login
+curl "$BASE/api/v1/filmes/?q=central&page_size=5"
 
-# alterar o status; valores aceitos: Quero assistir, Assistido, Abandonado
-curl -b cookies.txt -X PATCH http://127.0.0.1:8000/api/backlog/1/ \
-  -H "X-CSRFToken: $CSRF_TOKEN" \
-  -H "Content-Type: application/json" -d '{"status": "Assistido"}'
+# obter um token (usuário ou e-mail)
+curl -X POST "$BASE/api/v1/token/" -H "Content-Type: application/json" \
+  -d '{"username": "demo_ana", "password": "<senha>"}'
 
-# limpar o status sem apagar nota ou comentário
-curl -b cookies.txt -X PATCH http://127.0.0.1:8000/api/backlog/1/ \
-  -H "X-CSRFToken: $CSRF_TOKEN" \
-  -H "Content-Type: application/json" -d '{"status": null}'
+# usar o token
+TOKEN=<token recebido>
+curl -H "Authorization: Token $TOKEN" "$BASE/api/v1/backlog/?status=Assistido"
+curl -X POST -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
+  -d '{"filme": 1, "status": "Quero assistir"}' "$BASE/api/v1/backlog/"
+curl -X PATCH -H "Authorization: Token $TOKEN" -H "Content-Type: application/json" \
+  -d '{"status": "Assistido", "nota": 5}' "$BASE/api/v1/backlog/<id>/"
+curl -H "Authorization: Token $TOKEN" "$BASE/api/v1/relatorio/"
 ```
 
-O payload também pode atualizar `nota` e `comentario`; a data `status_atualizado_em` é registrada sempre que o status muda.
-
-Para baixar o relatório CSV do usuário autenticado:
-
-```bash
-curl -b cookies.txt http://127.0.0.1:8000/api/relatorios/exportar/ \
-  -o relatorio-backlog.csv
-```
-
-O arquivo contém linhas de resumo por status, total geral, nota média, quantidade de comentários e as informações de cada filme do backlog. Uma conta sem itens recebe o mesmo cabeçalho e totais zerados.
-
-Para organizar um filme em várias listas, envie todos os IDs em uma única operação. Se algum ID for inválido ou pertencer a outra conta, nenhum vínculo é alterado:
-
-```bash
-curl -b cookies.txt -X POST http://127.0.0.1:8000/api/filmes/1/listas/ \
-  -H "Content-Type: application/json" \
-  -H "X-CSRFToken: $CSRF_TOKEN" \
-  -d '{"lista_ids": [2, 3]}'
-
-curl -b cookies.txt -X DELETE \
-  -H "X-CSRFToken: $CSRF_TOKEN" \
-  http://127.0.0.1:8000/api/listas/2/filmes/1/
-```
+Todos os endpoints, parâmetros, exemplos e códigos de erro estão no [Swagger](https://projetoreelbase-production.up.railway.app/api/docs/).
 
 ### Implantação
 
-- **Ambiente:** a definir
+- **Ambiente:** Railway, com o serviço web construído pelo `Dockerfile` e um serviço MySQL.
+- **Build:** instala `requirements-railway.txt` e executa `collectstatic`.
+- **Inicialização:** executa `migrate`; executa `popular_demo` se `DEMO_PASSWORD` estiver definida (uma falha nele não impede o site de subir); inicia o Gunicorn.
+- **Produção:** `DEBUG` desligado automaticamente na Railway, HTTPS obrigatório com HSTS, cookies seguros e o domínio público adicionado a `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS`.
+- **Pôsteres enviados:** gravados em `MEDIA_ROOT`; na Railway, use um volume montado em `/data/media` com `MEDIA_ROOT=/data/media`.
 - **URL de produção:** https://projetoreelbase-production.up.railway.app/
-- **Documentação da API:** a definir (OpenAPI/Swagger)
-- **Observações:** as variáveis de ambiente devem ser configuradas no painel do provedor; em produção, `DEBUG=False` e HTTPS obrigatório.
 
 ---
 
@@ -353,38 +335,41 @@ Variáveis de ambiente usadas pelo sistema. **Nunca publique senhas, tokens ou c
 
 | Variável                 | Obrigatória | Descrição                                        | Exemplo |
 | ------------------------ | ----------- | ------------------------------------------------ | ------- |
-| `SECRET_KEY`             | Sim         | Chave secreta do Django                          | `[gerar localmente]` |
-| `DEBUG`                  | Sim         | Modo de depuração (`False` em produção)          | `True` |
-| `ALLOWED_HOSTS`          | Sim         | Domínios autorizados, separados por vírgula      | `localhost,127.0.0.1` |
-| `CSRF_TRUSTED_ORIGINS`   | Produção    | Origens confiáveis para requisições com CSRF     | `https://[dominio]` |
+| `SECRET_KEY`             | Produção    | Chave secreta do Django                          | `[gerar localmente]` |
+| `DEBUG`                  | Não         | Modo de depuração (desligado por padrão na Railway) | `True` local |
+| `ALLOWED_HOSTS`          | Não         | Domínios autorizados, separados por vírgula (o domínio da Railway entra sozinho) | `localhost,127.0.0.1` |
+| `CSRF_TRUSTED_ORIGINS`   | Não         | Origens extras confiáveis para CSRF (o domínio da Railway entra sozinho) | `https://[dominio]` |
 | `DB_ENGINE`              | Não         | `sqlite` (padrão) ou `mysql`                     | `sqlite` |
 | `DB_NAME`                | Não         | Arquivo SQLite ou nome do banco MySQL            | `src/db.sqlite3` |
 | `DB_USER`                | MySQL       | Usuário do banco                                 | `root` |
 | `DB_PASSWORD`            | MySQL       | Senha do banco                                   | `[local]` |
 | `DB_HOST`                | MySQL       | Host do banco                                    | `127.0.0.1` |
 | `DB_PORT`                | MySQL       | Porta do banco                                   | `3306` |
-| `MEDIA_ROOT`             | Não         | Diretório persistente dos pôsteres                | `media` local / `/data/media` Railway |
+| `MEDIA_ROOT`             | Não         | Diretório persistente dos pôsteres               | `media` local / `/data/media` Railway |
 | `TMDB_READ_ACCESS_TOKEN` | TMDB        | Token Bearer lido somente pelo backend           | `[obter em themoviedb.org]` |
-| `TMDB_TIMEOUT`           | Não         | Timeout da chamada externa em segundos            | `5` |
+| `TMDB_TIMEOUT`           | Não         | Timeout da chamada externa em segundos           | `5` |
+| `API_LIMITE_ANONIMO`     | Não         | Limite de requisições sem login                  | `60/min` |
+| `API_LIMITE_USUARIO`     | Não         | Limite de requisições por usuário autenticado    | `600/min` |
+| `DEMO_PASSWORD`          | Não         | Senha das contas de demonstração do `popular_demo` | `[definir no painel]` |
 
-Credenciais reais ficam apenas no arquivo `.env`, que está listado no `.gitignore` e não é versionado.
+Credenciais reais ficam apenas no arquivo `.env`, que está listado no `.gitignore` e não é versionado, e nas variáveis do serviço na Railway.
 
 ---
 
 ## 10. Testes
 
 ```bash
-python src/backend/manage.py test contas backlog
+python src/backend/manage.py test --noinput
 ```
 
-| Tipo       | Ferramenta                       | O que verifica |
-| ---------- | -------------------------------- | -------------- |
-| API        | Django/Django REST Framework — `src/backend/contas/tests.py`, `src/backend/backlog/tests*.py` | 87 testes: contas, catálogo, páginas, backlog, listas, notas/comentários, TMDB e CSV |
-| Manuais    | Postman ou Insomnia; roteiro em `tests/` | A definir |
-| SAST       | Bandit                           | Código-fonte e dependências — relatório em `docs/seguranca/` |
-| DAST       | OWASP ZAP                        | Aplicação publicada do próprio grupo — relatório em `docs/seguranca/` |
+| Tipo | Ferramenta | Onde | Resultado |
+| ---- | ---------- | ---- | --------- |
+| Automatizados (páginas, regras, API, TMDB simulado, demonstração e páginas de erro) | Django Test Framework | `src/backend/*/tests*.py` | 113 testes passando — [saída](tests/evidencias/testes-automatizados.txt) |
+| Cobertura | coverage.py | [`tests/evidencias/cobertura.txt`](tests/evidencias/cobertura.txt) | 94% das linhas |
+| API | Postman / Newman | [`tests/postman/`](tests/postman/) | 32 requisições, 58 verificações — [execução local](tests/evidencias/postman-local.txt) |
+| Manual | Roteiro por caso de uso | [`tests/roteiro-manual.md`](tests/roteiro-manual.md) | Executado no site publicado [preencher data] |
 
-**Última execução local:** 87 testes passando; a porcentagem de cobertura ainda não foi medida.
+Mais detalhes em [`tests/README.md`](tests/README.md).
 
 ---
 
@@ -404,7 +389,7 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 
 - **Houve uso de IA neste projeto?** Sim
 - **Ferramentas utilizadas:** ChatGPT (OpenAI) e Claude (Anthropic)
-- **Finalidade:** apoio na organização do repositório e no uso do Git/GitHub; esclarecimento de conceitos técnicos; consulta sobre Python, Django, API REST, JSON, TMDB, MySQL, testes e segurança; apoio na revisão, organização e redação inicial de partes do README; apoio na elaboração do DER e do modelo lógico de dados a partir dos casos de uso definidos pelo grupo, com revisão do grupo.
+- **Finalidade:** apoio na organização do repositório e no uso do Git/GitHub; esclarecimento de conceitos técnicos; consulta sobre Python, Django, API REST, JSON, TMDB, MySQL, testes e segurança; apoio na revisão, organização e redação inicial de partes do README; apoio na elaboração do DER e do modelo lógico de dados a partir dos casos de uso definidos pelo grupo, com revisão do grupo; na Fase 2, apoio na implementação e revisão de código (API v1 e documentação OpenAPI, integração com o TMDB, deploy, dados de demonstração e interface), na escrita de testes automatizados e da coleção Postman e na atualização deste README, sempre revisados, testados e integrados pelo grupo por meio de pull requests. [confirmar com o grupo]
 - **O que NÃO foi delegado à IA:** definição do problema, objetivos, público-alvo, funcionalidades, requisitos, casos de uso e arquitetura.
 
 ---
@@ -442,6 +427,8 @@ Mensagens curtas, no imperativo, seguindo o padrão:
 
 | Versão  | Data       | Descrição |
 | ------- | ---------- | --------- |
+| `1.0.0` | 2026-12-07 | Entrega da Fase 2: API v1 com Swagger e token, catálogo público, integração com o TMDB, dados de demonstração, páginas de erro, coleção Postman, roteiro manual e README atualizado |
+| `0.3.0` | 2026-12-06 | Backlog, listas, categorias, nota e comentário pelas páginas; redesenho da interface; deploy na Railway |
 | `0.2.0` | 2026-12-04 | Início da Fase 2: base Django, API de backlog e listas, exportação CSV e correções da documentação da Fase 1 |
 | `0.1.0` | 2026-10-05 | Entrega da Fase 1 — documentação e arquitetura |
 | `0.0.1` | 2026-10-04 | Estrutura inicial do repositório |
@@ -450,23 +437,26 @@ Mensagens curtas, no imperativo, seguindo o padrão:
 
 ## 14. Limitações e próximos passos
 
-### Checklist das sete pendências — atualização de 2026-12-06
+### Situação da entrega
 
-1. **Parcial — persistência dos pôsteres no Railway.** O código lê `MEDIA_ROOT`, grava uploads em `media/posteres/` e serve o arquivo em produção por `src/backend/reelbase/media.py`. Falta confirmar o painel: adicionar um volume ao serviço web montado em `/data/media` e definir `MEDIA_ROOT=/data/media`. Depois, preservar o pôster atual copiando-o para o volume, fazer deploy, conferir a URL `https://projetoreelbase-production.up.railway.app/media/posteres/<arquivo>` com HTTP 200, fazer um segundo deploy e repetir a conferência. A evidência de persistência após deploy depende do grupo.
-2. **Pendente — plano do Railway.** Não há acesso ao painel nesta sessão; o grupo precisa decidir entre o plano gratuito e o Hobby antes da apresentação.
-3. **[x] Verificado — cadastro manual e importação TMDB coexistem.** O cadastro manual continua em `/filmes/novo/`, a descoberta em `/filmes/descobrir/` e a importação em `/filmes/importar/`. Os testes de catálogo preservam o fluxo manual e `tests_tmdb.py` cobre busca/importação. A decisão registrada é manter os dois fluxos; Central do Brasil segue como caso manual validado pela equipe.
-4. **[x] Verificado — URL pública.** A aplicação responde em [https://projetoreelbase-production.up.railway.app/](https://projetoreelbase-production.up.railway.app/), e o endereço está documentado na seção de demonstração.
-5. **Parcial — README e deploy.** As seções 4, 6 e 8 refletem `src/backend/`, `src/frontend/`, `Dockerfile`, `requirements-railway.txt` e `src/backend/manage.py`. A versão exata do MySQL ainda não foi confirmada por `SELECT VERSION()` no serviço; o grupo deve executar esse comando no MySQL do Railway antes de substituir a descrição genérica.
-6. **[x] Verificado — DER e modelo lógico.** A fonte editável [Reelbase_DER_Modelo_Logico.md](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico.md), o [der.drawio](docs/modelagem/banco-de-dados/der.drawio), a exportação [der-atualizado.svg](docs/modelagem/banco-de-dados/der-atualizado.svg) e o [PDF atualizado](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico_atualizado.pdf) refletem as migrações 0001–0007, incluindo descrição de listas, `poster_tmdb`, regra de nota 1–5, limite de comentário e datas de criação/edição. O PDF-base foi preservado em [Reelbase_DER_Modelo_Logico_original.pdf](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico_original.pdf); a confirmação da versão efetiva do MySQL no Railway continua pendente.
-7. **[x] Verificado — módulo TMDB.** O cliente em `src/backend/tmdb/client.py` usa `TMDB_READ_ACCESS_TOKEN`, mantém o token no backend, aplica timeout, trata falhas de rede, 401/403/404/429 e JSON incompleto, valida poster seguro e usa `tmdb_id` único. Os testes simulam sucesso, duplicidade, token ausente, timeout, erro de rede, limite e resposta inválida. A validação com o token real no Railway permanece pendente.
+- [x] Aplicação publicada com HTTPS: https://projetoreelbase-production.up.railway.app/
+- [x] API REST v1 documentada em OpenAPI/Swagger, com catálogo público, token e limites de uso.
+- [x] Integração com o TMDB com timeout, tratamento de falhas e token só no backend.
+- [x] Migrations aplicadas automaticamente a cada deploy.
+- [x] Dados e contas de demonstração (`popular_demo`).
+- [x] DER e modelo lógico atualizados até a migration 0007.
+- [ ] Versão exata do MySQL na Railway confirmada com `SELECT VERSION();` [confirmar] e registrada aqui, na arquitetura e no DER.
+- [ ] Volume da Railway montado em `/data/media` com `MEDIA_ROOT=/data/media`, e persistência de um pôster comprovada após redeploy.
+- [ ] Token do TMDB validado no site publicado com uma importação real.
+- [ ] Roteiro manual executado no site publicado e preenchido.
+- [ ] Plano da Railway que mantenha o site no ar até o fim da avaliação.
+- **SAST e DAST:** dispensados pelo professor em [data e forma — preencher].
 
-### Próximos passos dependentes do grupo/painel
+### Limitações conhecidas
 
-- Montar o volume Railway em `/data/media`, definir `MEDIA_ROOT=/data/media` e comprovar a persistência após redeploy.
-- Escolher o plano Railway da apresentação.
-- Executar `SELECT VERSION()` no MySQL Railway e registrar a versão exata no README e no DER.
-- Exportar o DER para PDF, se esse formato for exigido, e revisar a legibilidade.
-- Testar a busca/importação TMDB no ambiente publicado com um token real, sem expor o token em logs ou frontend.
+- Pôsteres enviados manualmente dependem do volume da Railway; os importados do TMDB usam a URL do próprio TMDB.
+- O catálogo das páginas exige login; o catálogo público fica disponível pela API.
+- O token da API não expira: para revogá-lo, apague-o no painel de administração.
 
 ---
 
@@ -480,12 +470,13 @@ Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
 
 - Documento de Visão: [`docs/visao/`](docs/visao/)
 - Casos de uso: [especificações (PDF)](docs/modelagem/casos-de-uso/especificacoes-casos-de-uso-projeto-desenvolvimento-web.pdf) · [diagrama (PDF)](docs/modelagem/casos-de-uso/diagrama-casos-de-uso.pdf) · [diagrama (fonte draw.io)](docs/modelagem/casos-de-uso/diagrama-casos-de-uso.drawio)
-- Modelo de dados: [DER editável (draw.io)](docs/modelagem/banco-de-dados/der.drawio) · [fonte editável do documento](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico.md) · [DER exportado (SVG)](docs/modelagem/banco-de-dados/der-atualizado.svg) · [PDF atualizado](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico_atualizado.pdf) · [PDF original preservado](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico_original.pdf)
+- Modelo de dados: [DER editável (draw.io)](docs/modelagem/banco-de-dados/der.drawio) · [fonte editável do documento](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico.md) · [DER exportado (SVG)](docs/modelagem/banco-de-dados/der-atualizado.svg) · [documento do DER (PDF)](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico.pdf) · [PDF original preservado](docs/modelagem/banco-de-dados/Reelbase_DER_Modelo_Logico_original.pdf)
 - Arquitetura: [`docs/arquitetura/`](docs/arquitetura/)
-- Contrato da API e plano de integração externa: [`docs/api/`](docs/api/)
+- API: [Swagger em produção](https://projetoreelbase-production.up.railway.app/api/docs/) · [OpenAPI (YAML)](docs/api/openapi.yaml) · contrato e plano de integração externa em [`docs/api/`](docs/api/)
 - Identidade visual e protótipos: [`docs/prototipos/`](docs/prototipos/)
-- Planejamento: [`docs/planejamento/`](docs/planejamento/)
-- Relatórios de segurança: [`docs/seguranca/`](docs/seguranca/) (Fase 2)
+- Planejamento: [`docs/planejamento/`](docs/planejamento/) · [issues e pull requests](https://github.com/VitorCso/Projeto_Reelbase/issues)
+- Testes e evidências: [`tests/`](tests/)
+- Segurança: [`docs/seguranca/`](docs/seguranca/)
 
 ### Referências
 
@@ -493,10 +484,23 @@ Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
 - Django Software Foundation. *Django documentation*. https://docs.djangoproject.com/
 - Encode. *Django REST Framework*. https://www.django-rest-framework.org/
 - TMDB. *TMDB API — Developer documentation*. https://developer.themoviedb.org/
-- OWASP. *ZAP*. https://www.zaproxy.org/
+- drf-spectacular. *Documentation*. https://drf-spectacular.readthedocs.io/
 
 ### Contato
 
 Dúvidas sobre o projeto: abra uma [issue no repositório](https://github.com/VitorCso/Projeto_Reelbase/issues).
 
 **Agradecimentos:** Prof. Felippe Pires Ferreira.
+
+---
+
+## 16. Quadro de submissão
+
+| Entrega | Informação | Preenchimento do grupo |
+| ------- | ---------- | ---------------------- |
+| Fase 1 | URL do repositório GitHub | https://github.com/VitorCso/Projeto_Reelbase |
+| Fase 1 | Commit ou tag da entrega | [preencher] |
+| Fase 2 | URL da aplicação | https://projetoreelbase-production.up.railway.app/ |
+| Fase 2 | URL da documentação da API | https://projetoreelbase-production.up.railway.app/api/docs/ |
+| Fase 2 | Commit ou tag final | [preencher — sugestão: tag `v1.0.0-fase2`] |
+| Fase 2 | Local dos relatórios de segurança | Dispensados pelo professor — ver seção 14 |
