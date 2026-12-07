@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada | Reelbase{% endblock %}
+{% block content %}
+  <section class="estado-vazio" aria-labelledby="titulo-erro">
+    <div class="estado-vazio-texto">
+      <span class="kicker">Erro 404</span>
+      <h1 id="titulo-erro"><strong>Página não encontrada.</strong></h1>
+      <span>O endereço pode ter mudado, ou o filme foi removido do catálogo.</span>
+    </div>
+    <span class="acoes">
+      <a class="botao" href="{% url 'catalogo' %}">Ir para o catálogo</a>
+      <a class="botao botao-secundario" href="{% url 'inicio' %}">Página inicial</a>
+    </span>
+  </section>
+{% endblock %}
