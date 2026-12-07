@@ -499,8 +499,8 @@ Dúvidas sobre o projeto: abra uma [issue no repositório](https://github.com/Vi
 | Entrega | Informação | Preenchimento do grupo |
 | ------- | ---------- | ---------------------- |
 | Fase 1 | URL do repositório GitHub | https://github.com/VitorCso/Projeto_Reelbase |
-| Fase 1 | Commit ou tag da entrega | [preencher] |
+| Fase 1 | Commit ou tag da entrega | [d955049] |
 | Fase 2 | URL da aplicação | https://projetoreelbase-production.up.railway.app/ |
 | Fase 2 | URL da documentação da API | https://projetoreelbase-production.up.railway.app/api/docs/ |
-| Fase 2 | Commit ou tag final | [preencher — sugestão: tag `v1.0.0-fase2`] |
+| Fase 2 | Commit ou tag final |  `v1.0.0-fase2` |
 | Fase 2 | Local dos relatórios de segurança | Dispensados pelo professor — ver seção 14 |
