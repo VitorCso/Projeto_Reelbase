@@ -389,8 +389,8 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 
 - **Houve uso de IA neste projeto?** Sim
 - **Ferramentas utilizadas:** ChatGPT (OpenAI) e Claude (Anthropic)
-- **Finalidade:** apoio na organização do repositório e no uso do Git/GitHub; esclarecimento de conceitos técnicos; consulta sobre Python, Django, API REST, JSON, TMDB, MySQL, testes e segurança; apoio na revisão, organização e redação inicial de partes do README; apoio na elaboração do DER e do modelo lógico de dados a partir dos casos de uso definidos pelo grupo, com revisão do grupo; na Fase 2, apoio na implementação e revisão de código (API v1 e documentação OpenAPI, integração com o TMDB, deploy, dados de demonstração e interface), na escrita de testes automatizados e da coleção Postman e na atualização deste README, sempre revisados, testados e integrados pelo grupo por meio de pull requests. [confirmar com o grupo]
-- **O que NÃO foi delegado à IA:** definição do problema, objetivos, público-alvo, funcionalidades, requisitos, casos de uso e arquitetura.
+- **Finalidade:** apoio na organização do repositório e no uso do Git/GitHub; esclarecimento de conceitos técnicos; consulta sobre Python, Django, API REST, JSON, TMDB, MySQL, testes e segurança; apoio na revisão, organização e redação inicial de partes do README; apoio na elaboração do DER e do modelo lógico de dados a partir dos casos de uso definidos pelo grupo, com revisão do grupo; na Fase 2, apoio na implementação e revisão de código (API v1 e documentação OpenAPI, integração com o TMDB, deploy, dados de demonstração e interface), na escrita de testes automatizados e da coleção Postman e na atualização deste README, sempre revisados, testados e integrados pelo grupo por meio de pull requests.
+- **O que NÃO foi delegado à IA:** definição do problema, objetivos, público-alvo, funcionalidades, requisitos e casos de uso. As decisões de arquitetura (Django com front-end e back-end em pastas separadas, MySQL, Railway e TMDB) foram tomadas pelo grupo; a IA apoiou a redação do documento de arquitetura e o desenho dos diagramas a partir dessas decisões.
 
 ---
 
