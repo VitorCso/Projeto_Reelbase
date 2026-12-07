@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erro no servidor | Reelbase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'reelbase.css' %}">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="largura barra">
+      <a href="/" class="marca">Reelbase</a>
+    </div>
+  </header>
+  <main class="largura conteudo">
+    <section class="estado-vazio" aria-labelledby="titulo-erro">
+      <div class="estado-vazio-texto">
+        <span class="kicker">Erro 500</span>
+        <h1 id="titulo-erro"><strong>Algo deu errado do nosso lado.</strong></h1>
+        <span>Tente de novo em alguns instantes. Se o problema continuar, avise a equipe pelas issues do repositório.</span>
+      </div>
+      <span class="acoes">
+        <a class="botao" href="/">Voltar ao início</a>
+      </span>
+    </section>
+  </main>
+</body>
+</html>
